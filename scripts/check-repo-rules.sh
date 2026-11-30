@@ -117,7 +117,6 @@ if [ "${#files[@]}" != 0 ] && ! slash_found=$(perl -ne "$slash_names" "${files[@
   fail=1
 fi
 while IFS=: read -r f n m; do
-  [ -n "$m" ] || continue
   case $m in
     workflow:*)
       name=${m#workflow:}
@@ -131,7 +130,7 @@ while IFS=: read -r f n m; do
       ;;
   esac
   fail=1
-done < <([ "${#files[@]}" = 0 ] || grep -HnoE 'workflow:[A-Za-z0-9_-]+' "${files[@]}"; printf '%s\n' "$slash_found")
+done < <([ "${#files[@]}" = 0 ] || grep -HnoE 'workflow:[A-Za-z0-9_-]+' "${files[@]}"; [ -z "$slash_found" ] || printf '%s\n' "$slash_found")
 
 for ref in "$base_branch" "origin/$base_branch"; do
   base=$(git merge-base "$ref" HEAD 2>/dev/null) && break
