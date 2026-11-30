@@ -1,0 +1,718 @@
+<title>workflow 다이어트 진단</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
+<style>
+/* 레이아웃: 머리 + 붙어 있는 주제 탭 + 탭마다 한 기둥. 다이어트 탭은 "지금 → 바꾸면" 그림 카드 */
+:root {
+  --bg: #F5F7F8; --surface: #FFFFFF; --fg: #1A1F24; --muted: #59636E; --line: #D9DFE3; --faint: #EEF1F3;
+  --accent: #0D6C66; --accent-soft: #E0F0EE;
+  --cut: #B23A30; --cut-soft: #FAE8E5;
+  --merge: #95620F; --merge-soft: #FAF0DC;
+  --trim: #2A54C2; --trim-soft: #E5EBFA;
+  --keep: #2B7638; --keep-soft: #E3F2E5;
+  --ask: #6943BE; --ask-soft: #EEE7FA;
+  --font-body: "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0F1215; --surface: #161A1F; --fg: #E4E8EB; --muted: #98A2AC; --line: #283038; --faint: #1C2127;
+  --accent: #5CCFC3; --accent-soft: #132E2C;
+  --cut: #FF8E84; --cut-soft: #3A1C1A;
+  --merge: #EFBF62; --merge-soft: #372B13;
+  --trim: #92B0FF; --trim-soft: #1B2641;
+  --keep: #85D095; --keep-soft: #172E1C;
+  --ask: #BEA5FF; --ask-soft: #291F42;
+  color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #0F1215; --surface: #161A1F; --fg: #E4E8EB; --muted: #98A2AC; --line: #283038; --faint: #1C2127;
+  --accent: #5CCFC3; --accent-soft: #132E2C;
+  --cut: #FF8E84; --cut-soft: #3A1C1A;
+  --merge: #EFBF62; --merge-soft: #372B13;
+  --trim: #92B0FF; --trim-soft: #1B2641;
+  --keep: #85D095; --keep-soft: #172E1C;
+  --ask: #BEA5FF; --ask-soft: #291F42;
+  color-scheme: dark; }
+
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 15.5px; line-height: 1.7; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.wrap { max-width: 1000px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+h1, h2, h3 { line-height: 1.3; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(26px, 4.4vw, 38px); font-weight: 700; letter-spacing: -0.01em; }
+h2 { font-size: 22px; font-weight: 700; }
+h3 { font-size: 16.5px; font-weight: 700; }
+p { margin: 0; max-width: 68ch; }
+a { color: var(--accent); text-underline-offset: 2px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+code, .mono { font-family: var(--font-mono); font-size: 0.88em; }
+code { background: var(--accent-soft); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+.eyebrow { font-family: var(--font-mono); font-size: 12.5px; letter-spacing: 0.04em; color: var(--muted); }
+.muted { color: var(--muted); }
+button { font: inherit; color: inherit; cursor: pointer; }
+
+/* 머리와 탭 */
+header { padding-block: 36px 18px; display: grid; gap: 12px; }
+header .lede { font-size: 16.5px; color: var(--muted); max-width: 66ch; }
+.tabbar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); }
+.tabs { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; }
+.tabs::-webkit-scrollbar { display: none; }
+.tabs a { flex: none; text-decoration: none; color: var(--muted); font-size: 14.5px; font-weight: 500; padding: 12px 14px 11px; border-bottom: 2px solid transparent; white-space: nowrap; }
+.tabs a:hover { color: var(--fg); }
+.tabs a[aria-selected="true"] { color: var(--fg); border-bottom-color: var(--accent); }
+.tabs a .cnt { font-family: var(--font-mono); font-size: 11.5px; margin-left: 5px; padding: 0 6px; border-radius: 999px; background: var(--faint); color: var(--muted); }
+.panel { padding-block: 30px 72px; display: grid; gap: 40px; }
+.panel > section { display: grid; gap: 16px; min-width: 0; }
+.sec-head { display: grid; gap: 6px; }
+
+/* 태그 */
+.tag { display: inline-block; font-size: 12.5px; font-weight: 500; padding: 1px 9px; border-radius: 999px; white-space: nowrap; line-height: 1.7; }
+.t-cut { color: var(--cut); background: var(--cut-soft); }
+.t-merge { color: var(--merge); background: var(--merge-soft); }
+.t-trim { color: var(--trim); background: var(--trim-soft); }
+.t-keep { color: var(--keep); background: var(--keep-soft); }
+.t-ask { color: var(--ask); background: var(--ask-soft); }
+.t-add { color: var(--accent); background: var(--accent-soft); }
+
+/* 요약 */
+.verdicts { display: grid; border-top: 1px solid var(--line); }
+.verdict { display: grid; grid-template-columns: 104px 1fr; gap: 16px; padding: 15px 0; border-bottom: 1px solid var(--line); align-items: start; }
+.verdict p { max-width: none; }
+@media (max-width: 560px) { .verdict { grid-template-columns: 1fr; gap: 6px; } }
+.go { justify-self: start; display: inline-flex; gap: 8px; align-items: center; text-decoration: none; font-weight: 500; font-size: 14.5px; padding: 8px 14px; border-radius: 8px; background: var(--accent); color: var(--bg); }
+
+/* 표 */
+.table-box { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; min-width: 720px; font-size: 14px; }
+th, td { text-align: left; vertical-align: top; padding: 11px 14px; border-bottom: 1px solid var(--line); }
+th { font-size: 12.5px; font-weight: 500; color: var(--muted); background: var(--bg); }
+tr:last-child td { border-bottom: 0; }
+td.axis { font-weight: 700; white-space: nowrap; }
+td .src { display: block; margin-top: 4px; font-size: 12.5px; color: var(--muted); }
+
+/* 숫자 칸 */
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+.stat { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: grid; gap: 4px; align-content: start; }
+.stat .big { font-family: var(--font-mono); font-size: 23px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.stat .big small { font-size: 14px; color: var(--muted); }
+.stat p { font-size: 13.5px; color: var(--muted); }
+.box { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; display: grid; gap: 12px; align-content: start; }
+.note { font-size: 13.5px; color: var(--muted); border-left: 3px solid var(--line); padding-left: 12px; max-width: 76ch; }
+
+/* 무게 막대 */
+.bars { display: grid; gap: 7px; }
+.bar-row, .axis-row { display: grid; grid-template-columns: 170px 1fr 74px; gap: 12px; align-items: center; font-size: 14px; }
+.bar-row .num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; text-align: right; font-size: 13px; }
+.track { position: relative; height: 16px; border-left: 1px solid var(--line); }
+.fill { position: absolute; left: 0; top: 2px; bottom: 2px; border-radius: 0 4px 4px 0; background: var(--muted); opacity: 0.5; }
+.fill.always { background: var(--cut); opacity: 0.9; }
+.fill.agent { background: var(--merge); opacity: 0.85; }
+.axis-row { font-family: var(--font-mono); font-size: 11.5px; color: var(--muted); }
+.ticks { position: relative; height: 16px; border-top: 1px solid var(--line); }
+.ticks span { position: absolute; top: 2px; transform: translateX(-50%); }
+.ticks span:first-child { transform: none; }
+.legend { display: flex; flex-wrap: wrap; gap: 16px; font-size: 13px; color: var(--muted); }
+.legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+@media (max-width: 560px) { .bar-row, .axis-row { grid-template-columns: 108px 1fr 58px; gap: 8px; font-size: 13px; } }
+
+/* 다이어트: 한눈에 */
+.mix { display: flex; height: 34px; border-radius: 8px; overflow: hidden; border: 1px solid var(--line); }
+.mix button { border: 0; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 13.5px; font-weight: 500; min-width: 0; padding: 0 6px; white-space: nowrap; overflow: hidden; }
+.mix .m-cut { background: var(--cut-soft); color: var(--cut); }
+.mix .m-merge { background: var(--merge-soft); color: var(--merge); }
+.mix .m-trim { background: var(--trim-soft); color: var(--trim); }
+.mix .m-ask { background: var(--ask-soft); color: var(--ask); }
+.mix button + button { border-left: 1px solid var(--surface); }
+.filters { display: flex; flex-wrap: wrap; gap: 8px; }
+.filters button { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 4px 12px; font-size: 13.5px; }
+.filters button[aria-pressed="true"] { border-color: var(--fg); background: var(--fg); color: var(--bg); }
+
+.ba { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 10px; }
+.ba-cell { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; display: grid; gap: 6px; }
+.ba-cell .what { font-size: 13.5px; color: var(--muted); }
+.ba-cell .vals { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.ba-cell .from { font-size: 17px; color: var(--muted); text-decoration: line-through; text-decoration-thickness: 1px; }
+.ba-cell .to { font-size: 22px; font-weight: 500; }
+.ba-cell .arrow { color: var(--muted); }
+.ba-cell .by { font-size: 12.5px; color: var(--muted); }
+
+/* 흐름 (지금 / 다이어트 뒤) */
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; justify-self: start; }
+.seg button { border: 0; background: var(--surface); padding: 6px 14px; font-size: 14px; }
+.seg button[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
+.flow { display: grid; border-left: 2px solid var(--line); margin-left: 14px; }
+.step { display: grid; grid-template-columns: 34px 140px 1fr; gap: 14px; padding: 9px 0; align-items: start; }
+.step .no { font-family: var(--font-mono); font-size: 12.5px; color: var(--muted); background: var(--bg); margin-left: -16px; width: 30px; text-align: center; border: 1px solid var(--line); border-radius: 6px; line-height: 22px; }
+.step .name { font-weight: 700; font-size: 14.5px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { font-size: 12.5px; padding: 2px 9px; border-radius: 6px; border: 1px solid var(--line); background: var(--surface); line-height: 1.6; }
+.chip .id { font-family: var(--font-mono); font-size: 11px; margin-left: 6px; opacity: .8; }
+.c-clean { border-color: var(--merge); color: var(--merge); background: var(--merge-soft); }
+.c-judge { border-color: var(--trim); color: var(--trim); background: var(--trim-soft); }
+.c-human { border-color: var(--ask); color: var(--ask); background: var(--ask-soft); }
+.c-strong { border-color: var(--keep); color: var(--keep); background: var(--keep-soft); }
+.c-new { border-style: dashed; border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+.flow .c-new { display: none; }
+.flow.after .c-new { display: inline-block; }
+.flow.after [data-x="cut"] { text-decoration: line-through; opacity: .4; }
+.flow.after [data-x="cut"]::after { content: " 뺌"; font-size: 11px; }
+.flow .step.changed .no { border-color: var(--line); }
+.flow.after .step.changed .no { border-color: var(--accent); color: var(--accent); }
+@media (max-width: 620px) { .step { grid-template-columns: 34px 1fr; } .step .chips { grid-column: 2; } }
+
+/* 다이어트 카드 */
+.group { display: grid; gap: 12px; scroll-margin-top: 64px; }
+.group-head { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; margin-top: 8px; }
+.group-head p { font-size: 14px; color: var(--muted); }
+.dcard { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px 14px; display: grid; gap: 12px; border-top: 4px solid var(--line); }
+.dcard.k-cut { border-top-color: var(--cut); }
+.dcard.k-merge { border-top-color: var(--merge); }
+.dcard.k-trim { border-top-color: var(--trim); }
+.dcard.k-ask { border-top-color: var(--ask); }
+.dcard.k-add { border-top-color: var(--accent); }
+.dtop { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: baseline; }
+.dtop .id { font-family: var(--font-mono); font-size: 13px; color: var(--muted); }
+.one { font-size: 15px; }
+.vis { display: grid; grid-template-columns: 1fr 28px 1fr; gap: 10px; align-items: stretch; }
+.vis .side { background: var(--faint); border-radius: 8px; padding: 10px 12px; display: grid; gap: 8px; align-content: start; min-width: 0; }
+.vis .side .lab { font-size: 11.5px; font-family: var(--font-mono); color: var(--muted); letter-spacing: .04em; }
+.vis .to { display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 20px; }
+@media (max-width: 640px) { .vis { grid-template-columns: 1fr; } .vis .to { transform: rotate(90deg); height: 18px; } }
+.row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.b { font-size: 12.5px; line-height: 1.5; padding: 4px 9px; border-radius: 6px; background: var(--surface); border: 1px solid var(--line); }
+.b small { color: var(--muted); font-size: 11.5px; }
+.b.x { text-decoration: line-through; color: var(--muted); border-style: dashed; background: transparent; }
+.b.cut { border-color: var(--cut); color: var(--cut); background: var(--cut-soft); }
+.b.mg { border-color: var(--merge); color: var(--merge); background: var(--merge-soft); }
+.b.jd { border-color: var(--trim); color: var(--trim); background: var(--trim-soft); }
+.b.ok { border-color: var(--keep); color: var(--keep); background: var(--keep-soft); }
+.b.nw { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+.b.big { font-size: 13.5px; padding: 6px 11px; }
+.arr { color: var(--muted); font-size: 13px; }
+.hbar { display: flex; height: 22px; border-radius: 5px; overflow: hidden; background: var(--surface); border: 1px solid var(--line); }
+.hbar span { display: flex; align-items: center; padding: 0 6px; font-size: 11.5px; font-family: var(--font-mono); white-space: nowrap; overflow: hidden; min-width: 0; }
+.hbar .s-cut { background: var(--cut-soft); color: var(--cut); }
+.hbar .s-keep { background: var(--keep-soft); color: var(--keep); }
+.hbar .s-mute { background: var(--faint); color: var(--muted); }
+.hbar .s-ask { background: var(--ask-soft); color: var(--ask); }
+.cap { font-size: 12.5px; color: var(--muted); }
+.sq { display: grid; grid-template-columns: repeat(16, 1fr); gap: 3px; max-width: 360px; }
+.sq i { aspect-ratio: 1; border-radius: 2px; background: var(--line); }
+.sq i.p { background: var(--surface); border: 1px solid var(--line); }
+.sq i.hit { background: var(--ask); }
+details { border-top: 1px dashed var(--line); padding-top: 8px; }
+summary { cursor: pointer; font-size: 13.5px; color: var(--muted); }
+details dl { display: grid; grid-template-columns: 84px 1fr; gap: 6px 14px; margin: 10px 0 2px; font-size: 14px; }
+details dt { color: var(--muted); font-size: 13px; padding-top: 1px; }
+details dd { margin: 0; min-width: 0; }
+@media (max-width: 560px) { details dl { grid-template-columns: 1fr; } details dt { padding-top: 6px; } }
+
+/* 둘 것 · 순서 */
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+@media (max-width: 720px) { .two { grid-template-columns: 1fr; } }
+ul.plain { margin: 0; padding-left: 18px; display: grid; gap: 6px; font-size: 14.5px; }
+.order { display: grid; }
+.order-row { display: grid; grid-template-columns: 44px 1fr; gap: 14px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.order-row:first-child { border-top: 1px solid var(--line); }
+.order-row .n { font-family: var(--font-mono); font-size: 20px; color: var(--accent); }
+.order-row .row { margin-top: 6px; }
+.sources { font-size: 13.5px; color: var(--muted); display: grid; gap: 8px; }
+.sources ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+</style>
+
+<div class="wrap">
+<header>
+  <div class="eyebrow">j-dev-kit · workflow 0.20.0 · main 6794dab · 2026-11-30</div>
+  <h1>workflow 다이어트 진단</h1>
+  <p class="lede">지금 워크플로(<code>/backlog</code>, <code>/start</code>와 거기 붙은 스킬·원칙·플레이북)를 pstack, superpowers, Claude Code 팀 같은 실무자 흐름과 견줬다. 덜어낼 것과 더할 것을 근거와 함께 골랐다.</p>
+</header>
+</div>
+
+<div class="tabbar"><div class="wrap">
+  <nav class="tabs" role="tablist" aria-label="주제">
+    <a href="#summary" role="tab" data-tab="summary">요약</a>
+    <a href="#compare" role="tab" data-tab="compare">전문가 비교</a>
+    <a href="#evidence" role="tab" data-tab="evidence">새 근거</a>
+    <a href="#weight" role="tab" data-tab="weight">무게</a>
+    <a href="#diet" role="tab" data-tab="diet">다이어트<span class="cnt">13</span></a>
+    <a href="#add" role="tab" data-tab="add">더할 것·둘 것</a>
+    <a href="#plan" role="tab" data-tab="plan">순서·출처</a>
+  </nav>
+</div></div>
+
+<div class="wrap">
+
+<!-- 요약 -->
+<main class="panel" id="p-summary" role="tabpanel" data-panel="summary">
+  <section>
+    <div class="sec-head"><h2>뼈대는 맞고, 살은 곁가지에 붙어 있다</h2></div>
+    <div class="verdicts">
+      <div class="verdict"><span><span class="tag t-keep">뼈대 유지</span></span><p><strong>흐름의 뼈대는 실무자 주류와 같다.</strong> 일 전에 AC 를 한 번 승인받고, 실행 중에는 묻지 않고 정한 것을 적고, 만든 세션이 아닌 판정자가 보고, 머지는 사람이 고른다. 기준 브랜치의 검증 명령을 도는 Stop 훅과 <code>base-tests.sh</code>는 pstack 에도 없다.</p></div>
+      <div class="verdict"><span><span class="tag t-cut">무게</span></span><p><strong><code>/start</code>는 매번 4.3만 자를 싣는다.</strong> 진입·절차 2.9만 자에, 해당 없는 항목에도 스택 점검 넷이 모두 불려 1.4만 자가 더 실린다. 진입·절차만으로 pstack 진입 스킬의 약 5배(바이트)이고, pstack 저자는 11-16 에 그 진입 스킬을 절반으로 줄였다.</p></div>
+      <div class="verdict"><span><span class="tag t-merge">겹침</span></span><p><strong>같은 일을 하는 겹이 있다.</strong> 정리(deslop)를 커밋마다 하고 마무리 때 또 한다. 판정 에이전트는 AC 판정, 지적 판정, 고친 뒤 재판정으로 세 번 따로 뜬다.</p></div>
+      <div class="verdict"><span><span class="tag t-ask">측정 먼저</span></span><p><strong>원칙 24·플레이북 8은 써 본 기록이 거의 없다.</strong> 들인 뒤 끝난 항목은 017 하나이고, 그 기록에 원칙 이름이 나온 것은 2개다. 바깥 근거는 줄이는 쪽이지만 016 에서 "다 가져온다"고 정한 것이라, 무엇이 읽히는지 재고 나서 정하자.</p></div>
+      <div class="verdict"><span><span class="tag t-add">거른 기준</span></span><p>사용자가 11-27 에 정한 기준으로 걸렀다. <strong>"없어도 의도대로 동작하는 규칙은 두지 않는다."</strong> 우리 기록이나 바깥 1차 자료가 있는 것만 올렸다.</p></div>
+    </div>
+  </section>
+  <section>
+    <div class="sec-head"><h2>다이어트 13개 한눈에</h2><p class="muted">눌러서 그 묶음으로 간다.</p></div>
+    <div class="mix" role="group" aria-label="다이어트 묶음">
+      <button class="m-cut" style="flex:2" data-jump="cut">지운다 2</button>
+      <button class="m-merge" style="flex:3" data-jump="merge">합친다 3</button>
+      <button class="m-trim" style="flex:5" data-jump="trim">줄인다 5</button>
+      <button class="m-ask" style="flex:3" data-jump="ask">정할 것 3</button>
+    </div>
+    <div class="ba">
+      <div class="ba-cell"><span class="what"><code>/start</code>마다 싣는 글 (<code>stack: 없음</code>인 저장소)</span><div class="vals"><span class="from">42,979자</span><span class="arrow">→</span><span class="to">28,775자</span></div><span class="by">S4 스택 점검을 해당할 때만</span></div>
+      <div class="ba-cell"><span class="what">판정 에이전트가 뜨는 횟수</span><div class="vals"><span class="from">3번</span><span class="arrow">→</span><span class="to">2번</span></div><span class="by">M2 AC 판정과 지적 판정을 하나로</span></div>
+      <div class="ba-cell"><span class="what">eval 파일</span><div class="vals"><span class="from">392</span><span class="arrow">→</span><span class="to">249</span></div><span class="by">D2 결정에 안 쓰는 사례 지우기</span></div>
+    </div>
+    <a class="go" href="#diet">다이어트 목록 보기 →</a>
+  </section>
+</main>
+
+<!-- 전문가 비교 -->
+<main class="panel" id="p-compare" role="tabpanel" data-panel="compare">
+  <section>
+    <div class="sec-head"><h2>축마다 견주면</h2><p class="muted">바깥 자료는 2026-11-26 실무자 워크플로 조사(커밋된 보고서)와 이번에 새로 본 것을 합쳤다. 오른쪽 칸이 우리 판정이다.</p></div>
+    <div class="table-box"><table>
+      <thead><tr><th style="width:110px">축</th><th>j-dev-kit 지금</th><th>실무자 흐름</th><th style="width:100px">판정</th></tr></thead>
+      <tbody>
+        <tr><td class="axis">사람 관문</td><td>AC 승인 1번, 착수 전 질문(있을 때만), 마지막 메시지 1번. 묻는 기준 다섯 가지</td><td>pstack: 되돌릴 수 없는 일과 실험으로 못 정하는 취향만. superpowers: 설계 승인 1번, 실행 중 멈춤 사유 4개. Claude Code 팀: plan mode 를 버리고 auto mode<span class="src">pstack never-block-on-the-human · superpowers SDD · Boris Cherny(2026-06, X)</span></td><td><span class="tag t-keep">같음</span></td></tr>
+        <tr><td class="axis">계획</td><td>항목 파일에 쓰고 기다리지 않는다. "계획을 보자"면 보여 준다</td><td>pstack: 계획 스킬 없이 코드로 계획한다. OpenAI 하네스 팀: 큰 작업에만 exec-plan. addy·Shrivu: 승인 한 번은 남기되 실제로는 의도·완료 조건 승인<span class="src">pstack guide 04 · openai.com/index/harness-engineering</span></td><td><span class="tag t-keep">같음</span></td></tr>
+        <tr><td class="axis">검증</td><td>검증 명령, 화면 확인(frontend-evaluator), Stop 훅이 기준 브랜치 명령으로 다시 돌림, base-tests 로 테스트가 고친 것을 증명하나 봄</td><td>Cursor orchestrate: "diff 읽기는 검증이 아니다", 판정을 live-ui / unit-test / type-check-only / blocked / failed 다섯 값으로. superpowers: diff 로 못 보는 요구는 따로 표시. Anthropic(11-25): 테스트 98% 통과인데 실제 일치 25%<span class="src">cursor/plugins orchestrate verifier.md · superpowers v6.0.0 · anthropic.com/research/migrating-api-to-rust</span></td><td><span class="tag t-keep">앞섬</span> <span class="tag t-add">빈칸 1</span></td></tr>
+        <tr><td class="axis">리뷰·판정</td><td>code-review + security-review + 스택 리뷰어(최대 4) → 지적 판정 에이전트 → 고친 뒤 재판정 에이전트. AC 판정 에이전트는 따로</td><td>superpowers: 작업마다 리뷰어 하나가 스펙 준수와 품질을 함께, 끝에 브랜치 전체 리뷰 한 번. mattpocock: 스펙 축과 기준 축을 두 리뷰어로. pstack: 코드를 안 쓴 검증자 하나가 현재 커밋 기준으로<span class="src">obra/superpowers · mattpocock/skills code-review · flaviocopes.com/pstack.md(2차)</span></td><td><span class="tag t-merge">무거움</span></td></tr>
+        <tr><td class="axis">머지</td><td>사람이 고른다. 허락은 그 턴에서만, 애매한 답은 승인이 아니다</td><td>대부분 사람. 에이전트 자동 머지는 OpenAI 하네스 팀, gstack, pstack Autopilot-full 정도. Claude Code agent view 기본 지시도 머지하지 말라<span class="src">code.claude.com/docs/en/agent-view</span></td><td><span class="tag t-keep">같음</span></td></tr>
+        <tr><td class="axis">배운 것</td><td>11-27 에 리뷰 원칙 파일과 쌓는 단계를 지웠다(AI 가 쓴 규칙을 판정이 따르게 돼서)</td><td>compound-engineering: 한 번에 하나, 가장 싼 형태(테스트·린트 한 줄). Lauren Tan: "best rules are in your code"(2차). Hashimoto: 실수마다 AGENTS.md 나 도구<span class="src">EveryInc ce-compound · barnabyrobson.org/on-pstack · mitchellh.com</span></td><td><span class="tag t-keep">지운 것 맞음</span></td></tr>
+        <tr><td class="axis">크기</td><td>스킬 49개(스스로 안 뜨는 것 41), 글 16만 자, 영어판 한 벌 더</td><td>Anthropic: Claude Code 시스템 프롬프트를 80% 넘게 지우고도 코딩 평가 손실 없음. gstack 자체 실험: 버그·기능 100개에서 깔았을 때 58개, 안 깔았을 때 61개 해결. pstack 저자: 11-16 에 진입 스킬을 절반으로. Huntley: 스킬 묶음을 지우고 테스트로 덮으라<span class="src">claude.dev(2026-07) · garrytan/gstack README · cursor/plugins #1249 · ghuntley.com</span></td><td><span class="tag t-cut">무거움</span></td></tr>
+        <tr><td class="axis">무엇을 할지</td><td><code>/backlog --survey</code>: 수집 에이전트(읽기·웹·메모만)와 판정 에이전트(읽기·웹만)를 나눔</td><td>pstack 에는 없다. HumanLayer: 연구 단계가 티켓을 못 읽게 막아 객관성을 지킨다<span class="src">humanlayer create-research</span></td><td><span class="tag t-keep">앞섬</span></td></tr>
+      </tbody>
+    </table></div>
+  </section>
+  <section>
+    <div class="sec-head"><h2>pstack 원본과 나란히</h2><p class="muted">2026-11-30 의 cursor/plugins main(4d5593e)을 받아 <code>git ls-tree</code>의 blob 크기로 쟀다.</p></div>
+    <div class="stats">
+      <div class="stat"><span class="big">11,238<small> B</small></span><p>pstack 진입 스킬 <code>poteto-mode</code>가 늘 싣는 분량. 우리 <code>start</code> SKILL.md + 절차는 55,141 B 다. 영어판끼리 바이트 약 4.8배, 단어 약 5.4배.</p></div>
+      <div class="stat"><span class="big">21,670<small> → 11,238</small></span><p>pstack 이 11-16(#1249)에 진입 스킬을 줄인 폭. 같은 때 reflect 20,359→1,396, multi-phase-plan 13,418→1,539, babysit 7,594→1,798 B. 트리거 목록을 10줄로 줄이고 Orchestrate 플레이북을 지웠다.</p></div>
+      <div class="stat"><span class="big">0<small> 건</small></span><p>원본이 바뀌어 낡은 우리 파일. 11-26 이후 pstack 커밋은 statechart 에 Lean 4 를 더한 하나뿐이다. 가져온 원칙의 원본 단어 유지율은 0.91~1.00.</p></div>
+    </div>
+    <p class="note">우리 절차가 진입 스킬보다 더 하는 일을 바이트로 나누면: 리뷰·판정 파이프라인(6~9단계) 10,839, 백로그 연동 4,273, 워크트리·브랜치 상태 3,980, "항목 없이 할 때" 3,014, 마지막 메시지 2,803, 머지 2,362. pstack 에서는 이런 일이 Shipping, Babysit, worktree-cleanup 같은 플레이북으로 흩어져 필요할 때만 읽힌다.</p>
+  </section>
+</main>
+
+<!-- 새 근거 -->
+<main class="panel" id="p-evidence" role="tabpanel" data-panel="evidence">
+  <section>
+    <div class="sec-head"><h2>바깥 근거는 "글은 줄이고, 검사와 실행 증거는 남겨라"로 모인다</h2>
+    <p class="muted">11-26 조사 뒤로 새로 본 것이다. 덜자는 쪽이 대부분이지만, 집중된 스킬은 효과가 있다는 측정과 신뢰 관행을 버리지 말라는 목소리도 함께 적었다.</p></div>
+    <div class="table-box"><table>
+      <thead><tr><th style="width:150px">누가 · 언제</th><th>무엇을 말했나</th><th style="width:120px">이 보고서에서</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Thariq Shihipar</strong> (Anthropic)<span class="src">2026-07-24 · <a href="https://claude.dev/blog/the-new-rules-of-context-engineering-for-claude-5-generation-models/">claude.dev</a></span></td><td>Claude 5 세대에 맞춰 Claude Code 시스템 프롬프트를 80% 넘게 지웠는데 코딩 평가 점수가 떨어지지 않았다(평가는 비공개). 오래된 규칙끼리 부딪히는 것을 정리하라고 한다.</td><td><span class="tag t-cut">덜기</span></td></tr>
+        <tr><td><strong>Prithvi Rajasekaran</strong> (Anthropic)<span class="src">2026-03-24 · <a href="https://www.anthropic.com/engineering/harness-design-long-running-apps">anthropic.com</a></span></td><td>하네스 구성요소 하나하나는 "모델이 혼자 못 한다"는 가정이다. 모델이 나아질 때마다 걷어냈다. 평가자는 모델 능력의 한계에 걸린 작업에서만 값을 했다.</td><td><span class="tag t-cut">덜기</span> M2</td></tr>
+        <tr><td><strong>Anthropic 스킬 작성 지침</strong><span class="src">11-30 열람 · <a href="https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices">platform.claude.com</a></span></td><td>스킬 없이 돌린 기준선을 먼저 재고, 그 차이를 메울 만큼만 쓴다. SKILL.md 본문은 500줄 아래, 참조는 한 단계만.</td><td><span class="tag t-add">I4</span></td></tr>
+        <tr><td><strong>Addy Osmani</strong> (Anthropic)<span class="src">2026-08-27 · <a href="https://addyosmani.com/blog/audit-your-agent-files/">addyosmani.com</a></span></td><td>모델이 코드에서 알아낼 수 없는 것만 남기고 일반적인 클린 코드 조언은 지운다. 꼭 지킬 규칙은 테스트·훅·권한으로 옮긴다. 지운 채 실제 일을 돌려 보고, 막으려던 실패가 다시 나올 때만 되살린다.</td><td><span class="tag t-ask">U1</span></td></tr>
+        <tr><td><strong>Jude Gao</strong> (Vercel)<span class="src">2026-01-27 · <a href="https://vercel.com/blog/agents-md-outperforms-skills-in-our-agent-evals">vercel.com</a></span></td><td>필요할 때 읽게 둔 스킬이 사례의 56%에서 한 번도 불리지 않았다(점수 53%, 문서 없음과 같음). 늘 실린 8KB 압축 색인은 100%. 표본 수는 비공개.</td><td><span class="tag t-ask">U1</span> I1</td></tr>
+        <tr><td><strong>Gloaguen 외</strong> (ETH Zürich)<span class="src">2026-02, v3 09-29 · <a href="https://arxiv.org/abs/2602.11988">arXiv 2602.11988</a></span></td><td>사람이 쓰든 LLM 이 쓰든 컨텍스트 파일은 성공률을 대체로 올리지 못했고 추론 비용을 20% 넘게 늘렸다. 비표준 관행을 적은 부분만 도움이 됐다.</td><td><span class="tag t-cut">덜기</span></td></tr>
+        <tr><td><strong>Li 외</strong> (SkillsBench)<span class="src">2026-02, v4 06-14 · <a href="https://arxiv.org/abs/2602.12670">arXiv 2602.12670</a></span></td><td>골라 다듬은 스킬은 통과율을 33.9%에서 50.5%로 올렸다. 모듈 세 개 이하의 집중된 스킬이 포괄 묶음보다 나았다.</td><td><span class="tag t-keep">반대쪽</span></td></tr>
+        <tr><td><strong>Geoffrey Huntley</strong><span class="src">2026-10-16, 11-12 · <a href="https://ghuntley.com/toronto/">toronto</a> · <a href="https://ghuntley.com/answer/">answer</a></span></td><td>AGENTS.md 와 스킬 상당수는 모델이 나올 때마다 지워야 한다. 루프를 막는 것은 스킬이 아니라 결정론적 검사(프리커밋 훅, 정적 분석, 속성 테스트)다.</td><td><span class="tag t-cut">덜기</span> I3</td></tr>
+        <tr><td><strong>Cursor · Amp</strong><span class="src">04-30 <a href="https://cursor.com/blog/continually-improving-our-agent-harness">cursor.com</a> · 05-06 <a href="https://ampcode.com/news/neo">ampcode.com</a></span></td><td>모델이 좋아지면서 가드레일과 정적 컨텍스트를 대부분 걷어냈다(Cursor). Cursor 는 하네스 변경을 A/B 시험과 Keep Rate 로 잰다. Amp 는 사용자가 직접 부르는 스킬과 Handoff 를 없앴다.</td><td><span class="tag t-cut">덜기</span> I1</td></tr>
+        <tr><td><strong>Jesse Vincent</strong> (superpowers 6.4)<span class="src">2026-09-21 · <a href="https://blog.fsck.com/2026/09/21/superpowers-6.4/">blog.fsck.com</a></span></td><td>최신 모델에서는 직접 실행이 하위 에이전트 방식보다 약 2배 빠르고 비용은 절반이었다(평가 세부 비공개). 리뷰 루프가 지나치게 돌지 않게 리뷰어 프롬프트를 고쳤다.</td><td><span class="tag t-merge">M2</span></td></tr>
+        <tr><td><strong>Lance Martin 외</strong> (Anthropic)<span class="src">2026-11-25 · <a href="https://www.anthropic.com/research/migrating-api-to-rust">anthropic.com</a></span></td><td>API 를 Rust 로 옮길 때 테스트는 약 98% 통과했는데 실제 입력과 맞는 비율은 약 25%였다. 옮긴 테스트에서 약해진 assertion 이 100개 넘게 나왔다. 옛 구현을 오라클로 실제 트래픽 출력을 견줘 99.6%까지 맞췄다.</td><td><span class="tag t-keep">base-tests 유지</span> I2</td></tr>
+        <tr><td><strong>Kent Beck</strong><span class="src">2026-10-30 · <a href="https://newsletter.kentbeck.com/p/trust-is-the-binding-constraint">newsletter</a></span></td><td>신뢰는 작게 검증한 단계에서 나온다. 혼자 AI 로 개발한다고 테스트·CI·리팩터링 같은 신뢰 관행을 버리면 큰 실수다.</td><td><span class="tag t-keep">반대쪽</span></td></tr>
+        <tr><td><strong>Shrivu Shankar</strong><span class="src">2026-05-10 · <a href="https://blog.sshh.io/p/how-ai-productivity-fails">blog.sshh.io</a></span></td><td>자동화하기 전에 프로세스부터 지워라. 작은 일도 준비 비용은 같아서 AI 로 하면 오히려 느리다.</td><td><span class="tag t-cut">덜기</span></td></tr>
+        <tr><td><strong>Boris Cherny</strong> (Anthropic)<span class="src">2026-07 인터뷰 · <a href="https://www.36kr.com/p/3918996932046216">36kr</a> (2차)</span></td><td>6개월쯤마다 CLAUDE.md·스킬·훅을 지우고 새 모델에 무엇이 아직 필요한지 본다. 남은 하네스 코드는 대부분 보안·권한·정적 분석이다. 원 영상은 확인하지 못했다.</td><td><span class="tag t-cut">덜기</span></td></tr>
+      </tbody>
+    </table></div>
+    <p class="note">이 근거들이 지우라는 것은 "모델이 이미 하는 일을 다시 적은 글"이다. 남기라는 것은 셋이다. 코드만 봐서는 모르는 프로젝트 고유 지식, 결정론적 검사(훅·테스트·린터·권한), 실행 증거를 내는 검증. 다이어트 목록도 이 선으로 갈랐다.</p>
+  </section>
+</main>
+
+<!-- 무게 -->
+<main class="panel" id="p-weight" role="tabpanel" data-panel="weight">
+  <section>
+    <div class="sec-head"><h2>어디에 글자가 쌓여 있나</h2>
+    <p class="muted">플러그인 마크다운의 글자 수(공백 포함, 영어판 제외). 스택 점검은 해당하지 않으면 "해당 없음"만 돌려주지만, Skill 도구로 부르는 순간 본문 전체가 실린다.</p></div>
+    <div class="bars" role="img" aria-label="구성 요소별 글자 수 막대 그림">
+      <div class="axis-row"><span></span><div class="ticks"><span style="left:0">0</span><span style="left:33.33%">10,000</span><span style="left:66.66%">20,000</span><span style="left:100%">30,000</span></div><span></span></div>
+      <div class="bar-row"><span>검증 스킬 7개</span><div class="track"><div class="fill" style="width:97.88%"></div></div><span class="num">29,364</span></div>
+      <div class="bar-row"><span><strong>start 진입·절차</strong></span><div class="track"><div class="fill always" style="width:95.92%"></div></div><span class="num">28,775</span></div>
+      <div class="bar-row"><span>원칙 24개</span><div class="track"><div class="fill" style="width:62.95%"></div></div><span class="num">18,885</span></div>
+      <div class="bar-row"><span><strong>스택 점검 4개</strong></span><div class="track"><div class="fill always" style="width:47.35%"></div></div><span class="num">14,204</span></div>
+      <div class="bar-row"><span>kit-help·kit-setup</span><div class="track"><div class="fill" style="width:43.33%"></div></div><span class="num">12,999</span></div>
+      <div class="bar-row"><span>플레이북 8개</span><div class="track"><div class="fill" style="width:43.08%"></div></div><span class="num">12,925</span></div>
+      <div class="bar-row"><span>리뷰·판정 에이전트 8개</span><div class="track"><div class="fill" style="width:42.85%"></div></div><span class="num">12,855</span></div>
+      <div class="bar-row"><span>정리·글쓰기 스킬 4개</span><div class="track"><div class="fill" style="width:31.09%"></div></div><span class="num">9,327</span></div>
+      <div class="bar-row"><span>backlog·서베이</span><div class="track"><div class="fill" style="width:28.02%"></div></div><span class="num">8,405</span></div>
+      <div class="bar-row"><span>이해·설계 스킬 5개</span><div class="track"><div class="fill" style="width:20.13%"></div></div><span class="num">6,039</span></div>
+      <div class="bar-row"><span><strong>worker·settings</strong></span><div class="track"><div class="fill agent" style="width:14.37%"></div></div><span class="num">4,311</span></div>
+      <div class="bar-row"><span>ui-design</span><div class="track"><div class="fill" style="width:11.93%"></div></div><span class="num">3,580</span></div>
+    </div>
+    <div class="legend"><span><i style="background:var(--cut)"></i>/start 마다 실림</span><span><i style="background:var(--merge)"></i>에이전트를 띄울 때마다 읽음</span><span><i style="background:var(--muted);opacity:.5"></i>해당할 때만</span><span class="mono">합계 161,669자 · 77개 파일</span></div>
+    <p class="note">글자 수는 대리 지표다. 가장 긴 SKILL.md 도 164줄이라 공식 상한(500줄) 안이고, 스스로 안 뜨는 41개는 스킬 목록 예산을 먹지 않는다. 그래서 자를지는 크기보다 "모델이 이미 하는 일을 다시 적었나"로 가르고, 사용 기록(I1)과 무플러그인 기준선 eval(I4)로 잰다.</p>
+  </section>
+  <section>
+    <div class="sec-head"><h2>글 밖의 유지 비용</h2></div>
+    <div class="stats">
+      <div class="stat"><span class="big">122<small> / 310</small></span><p>영어판 <code>i18n/</code>을 건드린 커밋. 영어판은 78개 파일이다.</p></div>
+      <div class="stat"><span class="big">46<small> 커밋</small></span><p>플러그인 설명(3,906자, 19문장)을 고친 커밋. <code>plugin.json</code>, <code>marketplace.json</code>, README 두 개가 같아야 검사를 통과한다.</p></div>
+      <div class="stat"><span class="big">143<small> / 392</small></span><p>eval 파일 가운데, 우리 기록이 "결정 근거로 쓰지 않는다"고 적은 사례의 파일.</p></div>
+      <div class="stat"><span class="big">41<small> 개</small></span><p>스스로 뜨지 않게 해 둔 스킬. 맥락은 먹지 않지만 슬래시 메뉴에 다 뜨고, 영어판까지 두 벌로 고친다.</p></div>
+    </div>
+  </section>
+</main>
+
+<!-- 다이어트 -->
+<main class="panel" id="p-diet" role="tabpanel" data-panel="diet">
+  <section>
+    <div class="sec-head"><h2>덜어낼 것 13개</h2><p class="muted">카드마다 왼쪽이 지금, 오른쪽이 바꾼 뒤다. 근거와 틀렸을 때의 대가는 카드 아래 "근거와 위험"을 열면 있다. 모두 <code>git revert</code>로 되돌릴 수 있다.</p></div>
+    <div class="filters" role="group" aria-label="묶음 거르기">
+      <button type="button" data-filter="all" aria-pressed="true">전체 13</button>
+      <button type="button" data-filter="cut" aria-pressed="false">지운다 2</button>
+      <button type="button" data-filter="merge" aria-pressed="false">합친다 3</button>
+      <button type="button" data-filter="trim" aria-pressed="false">줄인다 5</button>
+      <button type="button" data-filter="ask" aria-pressed="false">정할 것 3</button>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head"><h2>흐름에서 보면</h2><p class="muted">"다이어트 뒤"를 누르면 빠지는 것은 줄이 그어지고, 새로 생기는 것은 점선으로 나타난다.</p></div>
+    <div class="seg" role="group" aria-label="흐름 보기">
+      <button type="button" data-view="now" aria-pressed="true">지금</button>
+      <button type="button" data-view="after" aria-pressed="false">다이어트 뒤</button>
+    </div>
+    <div class="flow" id="flow">
+      <div class="step changed"><span class="no">1</span><span class="name">시작할 수 있나</span><div class="chips"><span class="chip c-strong">make-worktree.sh</span><span class="chip" data-x="cut">브랜치 상태표 7줄<span class="id">S5</span></span><span class="chip c-new">branch-state 스크립트(예시 이름)<span class="id">S5</span></span></div></div>
+      <div class="step changed"><span class="no">2</span><span class="name">기준선·스택 점검</span><div class="chips"><span class="chip">검증 명령</span><span class="chip" data-x="cut">*-start-check 넷 다<span class="id">S4</span></span><span class="chip c-new">stack: 에 있는 것만<span class="id">S4</span></span></div></div>
+      <div class="step"><span class="no">3</span><span class="name">계획</span><div class="chips"><span class="chip">Explore(큰 항목)</span><span class="chip">플레이북 1개</span><span class="chip">architect · prototype</span><span class="chip c-human">착수 전 질문(있을 때)</span></div></div>
+      <div class="step"><span class="no">4</span><span class="name">기록</span><div class="chips"><span class="chip c-strong">pick-port.sh</span><span class="chip">항목 파일 · start 커밋</span></div></div>
+      <div class="step changed"><span class="no">5</span><span class="name">구현</span><div class="chips"><span class="chip">실패하는 테스트 먼저</span><span class="chip c-clean" data-x="cut">커밋마다 deslop<span class="id">M1</span></span><span class="chip">implement 에이전트(선택)</span></div></div>
+      <div class="step changed"><span class="no">6</span><span class="name">마무리 점검</span><div class="chips"><span class="chip c-clean">deslop + no-comments 한 번</span><span class="chip">검증 명령</span><span class="chip">frontend-evaluator</span><span class="chip c-judge" data-x="cut">AC 판정 에이전트<span class="id">M2</span></span></div></div>
+      <div class="step changed"><span class="no">7</span><span class="name">리뷰 준비</span><div class="chips"><span class="chip" data-x="cut">*-end-check 넷 다<span class="id">S4</span></span><span class="chip c-new">stack: 에 있는 것만<span class="id">S4</span></span><span class="chip c-strong">base-tests.sh</span><span class="chip">blast-radius(작고 넓은 diff)</span></div></div>
+      <div class="step"><span class="no">8</span><span class="name">리뷰</span><div class="chips"><span class="chip">code-review</span><span class="chip">security-review</span><span class="chip">스택 리뷰어 최대 4</span></div></div>
+      <div class="step changed"><span class="no">9</span><span class="name">판정·고치기</span><div class="chips"><span class="chip c-judge" data-x="cut">지적 판정 에이전트<span class="id">M2</span></span><span class="chip c-new">판정 에이전트: AC + 지적 한 번에<span class="id">M2</span></span><span class="chip">mechanical 에이전트</span><span class="chip c-judge">고친 뒤 재판정</span></div></div>
+      <div class="step"><span class="no">10</span><span class="name">마지막 메시지</span><div class="chips"><span class="chip c-human">남은 결정과 머지, 한 번에</span></div></div>
+      <div class="step"><span class="no">11</span><span class="name">검증·닫기</span><div class="chips"><span class="chip">검증 명령</span><span class="chip c-strong">Stop 훅: 기준 브랜치 명령</span><span class="chip">Final Summary</span></div></div>
+      <div class="step"><span class="no">12</span><span class="name">머지</span><div class="chips"><span class="chip">local / pr / 두기</span></div></div>
+    </div>
+    <div class="legend"><span><i style="background:var(--merge-soft);border:1px solid var(--merge)"></i>코드 정리</span><span><i style="background:var(--trim-soft);border:1px solid var(--trim)"></i>판정 에이전트</span><span><i style="background:var(--ask-soft);border:1px solid var(--ask)"></i>사람</span><span><i style="background:var(--keep-soft);border:1px solid var(--keep)"></i>우리만 가진 장치</span></div>
+  </section>
+
+  <!-- 지운다 -->
+  <section class="group" data-group="cut">
+    <div class="group-head"><span class="tag t-cut">지운다</span><p>우리 기록이 이미 "안 쓴다"고 적은 것</p></div>
+
+    <article class="dcard k-cut">
+      <div class="dtop"><span class="id">D1</span><h3>낡은 제안함 파일</h3></div>
+      <p class="one">없는 명령을 가리키는 파일 하나를 지운다.</p>
+      <div class="vis">
+        <div class="side"><span class="lab">지금</span><div class="row"><span class="b big"><code>docs/backlog/_proposals.md</code> <small>11-20 갱신</small></span></div><div class="row"><span class="arr">가리키는 것:</span><span class="b x">/task</span><span class="b x">/lead</span><span class="b x">plugins/frontend</span><span class="b x">skills/task/…/create.md</span></div><span class="cap">넷 다 지금 없다. 이 파일을 쓰던 scout 는 006 에서 지웠다.</span></div>
+        <div class="to" aria-hidden="true">→</div>
+        <div class="side"><span class="lab">바꾸면</span><div class="row"><span class="b cut big">파일 지움</span></div><div class="row"><span class="b ok">"홀드아웃 판정 기준" 한 줄 → 백로그 메모</span></div></div>
+      </div>
+      <details><summary>근거와 위험</summary><dl><dt>얻는 것</dt><dd>다음 세션이 없는 명령을 따라가지 않는다.</dd><dt>틀리면</dt><dd>아이디어 한 줄이 사라진다. 그래서 그 줄만 백로그 README 메모로 옮긴다.</dd></dl></details>
+    </article>
+
+    <article class="dcard k-cut">
+      <div class="dtop"><span class="id">D2</span><h3>결정에 쓰지 않는 eval 사례</h3></div>
+      <p class="one">우리 기록이 "근거로 안 쓴다"고 이미 적은 eval 143개 파일을 지운다.</p>
+      <div class="vis">
+        <div class="side"><span class="lab">지금 · 392개 파일</span><div class="hbar"><span class="s-cut" style="flex:114">compose-real 114</span><span class="s-cut" style="flex:20">20</span><span class="s-cut" style="flex:9">9</span><span class="s-keep" style="flex:249">남길 것 249</span></div><span class="cap">빨강: compose-real-* 9개 사례(012 "약점만 적었다"), end-fix-real(답을 프롬프트가 다 적음), start-plan(세 판 모두 만점)</span></div>
+        <div class="to" aria-hidden="true">→</div>
+        <div class="side"><span class="lab">바꾸면 · 249개 파일</span><div class="hbar"><span class="s-keep" style="flex:249">249</span><span class="s-mute" style="flex:143"></span></div><span class="cap">남은 사례가 무엇을 재는지 바로 보인다.</span></div>
+      </div>
+      <details><summary>근거와 위험</summary><dl><dt>근거</dt><dd><code>evals/README.md</code>가 start-plan·end-fix-real 을 "결정 근거로 쓰지 않는다"고 적었고, 012 기록이 compose-real-* 를 "012 의 결정에 쓰지 않는다"고 적었다.</dd><dt>틀리면</dt><dd>고쳐 쓸 계획이 있으면 남긴다. 지워도 git 기록에 그대로 있다.</dd></dl></details>
+    </article>
+  </section>
+
+  <!-- 합친다 -->
+  <section class="group" data-group="merge">
+    <div class="group-head"><span class="tag t-merge">합친다</span><p>같은 일을 두 번 이상 하는 곳</p></div>
+
+    <article class="dcard k-merge">
+      <div class="dtop"><span class="id">M1</span><h3>커밋마다 하던 정리를 마무리 한 번으로</h3></div>
+      <p class="one">마무리 때 전체 diff 를 다시 정리하니, 커밋마다 하는 정리는 없어도 결과가 같다.</p>
+      <div class="vis">
+        <div class="side"><span class="lab">지금</span><div class="row"><span class="b">커밋 1 <small>+ deslop</small></span><span class="b">커밋 2 <small>+ deslop</small></span><span class="b">커밋 3 <small>+ deslop</small></span><span class="arr">…</span></div><div class="row"><span class="b mg">6단계: deslop + no-comments</span></div></div>
+        <div class="to" aria-hidden="true">→</div>
+        <div class="side"><span class="lab">바꾸면</span><div class="row"><span class="b">커밋 1</span><span class="b">커밋 2</span><span class="b">커밋 3</span><span class="arr">…</span></div><div class="row"><span class="b mg">6단계: deslop + no-comments</span></div></div>
+      </div>
+      <details><summary>근거와 위험</summary><dl><dt>근거</dt><dd>절차 6단계 1이 이미 기준 브랜치 대비 전체 diff 에 deslop 을 돈다. 11-26 pstack 보고서는 "simplify 가 정리를 한다"며 deslop 을 들이지 않기로 했었고, 내장 <code>/simplify</code>와 <code>/code-review</code>도 비슷한 범위를 본다.</dd><dt>틀리면</dt><dd>중간 커밋에 군더더기가 남는다. 머지되는 것은 6단계 뒤라 결과물은 같다.</dd></dl></details>
+    </article>
+
+    <article class="dcard k-merge">
+      <div class="dtop"><span class="id">M2</span><h3>판정 에이전트 세 번을 두 번으로</h3></div>
+      <p class="one">AC 판정과 리뷰 지적 판정을 판정 에이전트 하나가 한 번에 한다.</p>
+      <div class="vis">
+        <div class="side"><span class="lab">지금 · 판정 3번</span><div class="row"><span class="b jd">6 AC 판정</span><span class="arr">→</span><span class="b">8 리뷰</span><span class="arr">→</span><span class="b jd">9 지적 판정</span><span class="arr">→</span><span class="b jd">9 재판정</span></div></div>
+        <div class="to" aria-hidden="true">→</div>
+        <div class="side"><span class="lab">바꾸면 · 판정 2번</span><div class="row"><span class="b">8 리뷰</span><span class="arr">→</span><span class="b jd">9 판정: AC + 지적</span><span class="arr">→</span><span class="b jd">9 재판정</span></div></div>
+      </div>
+      <details><summary>근거와 위험</summary><dl><dt>근거</dt><dd>superpowers 는 리뷰어 하나가 스펙 준수와 품질을 함께 본다. 나눠 보는 mattpocock 도 둘이다. 판정 에이전트를 세 번 띄우는 흐름은 조사한 것 가운데 없었다. superpowers 6.4 는 리뷰 루프가 지나치게 돌아 리뷰어 프롬프트를 고쳤다. 내장 <code>/code-review</code>는 AC 를 보지 않으니 AC 판정은 우리 쪽에 남는다.</dd><dt>틀리면</dt><dd>AC 실패를 리뷰 뒤에야 알아 리뷰를 한 번 더 돌 수 있다. "AC 실패가 있으면 고치고 리뷰를 다시"를 한 줄 둔다.</dd></dl></details>
+    </article>
+
+    <article class="dcard k-merge">
+      <div class="dtop"><span class="id">M3</span><h3>모델 역할 여섯 개를 두 개로</h3></div>
+      <p class="one">값이 이미 두 가지뿐이라 역할 이름도 둘로 줄인다.</p>
+      <div class="vis">
+        <div class="side"><span class="lab">지금 · 역할 6</span><div class="row"><span class="b">session <small>opus·xhigh</small></span><span class="b">implement <small>opus·xhigh</small></span><span class="b">review <small>opus·xhigh</small></span><span class="b">judge <small>opus·xhigh</small></span><span class="b">mechanical <small>opus·high</small></span><span class="b">explore <small>opus·high</small></span></div></div>
+        <div class="to" aria-hidden="true">→</div>
+        <div class="side"><span class="lab">바꾸면 · 역할 2</span><div class="row"><span class="b mg big">판단 <small>xhigh · 구현·리뷰·판정·세션</small></span><span class="b mg big">기계 <small>high · 기계적 수정·탐색</small></span></div><span class="cap"><code>merge</code> 설정은 그대로. <code>settings.md</code> 5,838 B 와 <code>kit-setup</code>의 질문이 준다.</span></div>
+      </div>
+      <details><summary>근거와 위험</summary><dl><dt>근거</dt><dd>기본값과 이 저장소의 <code>.claude/workflow.json</code>이 모두 <code>opus</code>다. 지금 설정 파일은 기본값과 똑같아 아무것도 바꾸지 않는다.</dd><dt>틀리면</dt><dd>역할마다 다른 모델을 쓰고 싶어지면 그때 키를 되살린다.</dd></dl></details>
+    </article>
+  </section>
+
+  <!-- 줄인다 -->
+  <section class="group" data-group="trim">
+    <div class="group-head"><span class="tag t-trim">줄인다</span><p>남기되 짧게</p></div>
+
+    <article class="dcard k-trim">
+      <div class="dtop"><span class="id">S1</span><h3>플러그인 설명을 세 문장으로</h3></div>
+      <p class="one">기능 목록 같은 설명을 줄여, 기능이 바뀌어도 설명은 손대지 않게 한다.</p>
+      <div class="vis">
+        <div class="side"><span class="lab">지금 · 3,906자, 19문장</span><div class="hbar"><span class="s-cut" style="flex:1">3,906자</span></div><div class="row"><span class="b">plugin.json</span><span class="b">marketplace.json</span><span class="b">README</span><span class="b">README.en</span></div><span class="cap">기능 하나가 바뀌면 네 곳을 고친다. 그렇게 고친 커밋이 46개.</span></div>
+        <div class="to" aria-hidden="true">→</div>
+        <div class="side"><span class="lab">바꾸면 · 세 문장(목표)</span><div class="hbar" style="width:12%"><span class="s-keep" style="flex:1"></span></div><div class="row"><span class="b ok">무엇인지 · 핵심 명령 둘 · 상세는 README</span></div><span class="cap">네 곳 일치 검사는 그대로 둔다. 설명이 거의 바뀌지 않게 된다.</span></div>
+      </div>
+      <details><summary>근거와 위험</summary><dl><dt>틀리면</dt><dd>마켓플레이스 목록에서 기능을 덜 알린다. 이 플러그인은 개인용이라 대가가 작다.</dd></dl></details>
+    </article>
+
+    <article class="dcard k-trim">
+      <div class="dtop"><span class="id">S2</span><h3>도움말이 자기 표를 들고 있지 않게</h3></div>
+      <p class="one"><code>kit-help</code>는 README 와 <code>start</code> 색인을 읽고 답한다.</p>
+      <div class="vis">
+        <div class="side"><span class="lab">지금 · 스킬이 바뀌면 고칠 곳</span><div class="row"><span class="b">README</span><span class="b">start 색인</span><span class="b cut">kit-help 표 (142줄)</span></div><span class="cap">영어판까지 치면 여섯 곳.</span></div>
+        <div class="to" aria-hidden="true">→</div>
+        <div class="side"><span class="lab">바꾸면</span><div class="row"><span class="b">README</span><span class="b">start 색인</span></div><div class="row"><span class="b ok">kit-help: 둘을 읽고 답하는 법만</span></div></div>
+      </div>
+      <details><summary>근거와 위험</summary><dl><dt>틀리면</dt><dd>답이 조금 느려진다(파일 둘을 읽는다). 내용이 서로 어긋날 일은 없어진다.</dd></dl></details>
+    </article>
+
+    <article class="dcard k-trim">
+      <div class="dtop"><span class="id">S3</span><h3>글 다듬기(unslop)는 남는 글에만</h3></div>
+      <p class="one">대화 중 답마다 5천 자 규칙을 읽지 않는다.</p>
+      <div class="vis">
+        <div class="side"><span class="lab">지금 · 색인 "글(답, 항목 파일, 보고) → unslop"</span><div class="row"><span class="b mg">대화 중 답</span><span class="b mg">항목 파일</span><span class="b mg">마지막 메시지</span></div></div>
+        <div class="to" aria-hidden="true">→</div>
+        <div class="side"><span class="lab">바꾸면</span><div class="row"><span class="b x">대화 중 답</span><span class="b mg">항목 파일</span><span class="b mg">마지막 메시지</span></div></div>
+      </div>
+      <details><summary>근거와 위험</summary><dl><dt>틀리면</dt><dd>중간 답에 AI 말투가 조금 남는다. 남는 글과 사용자가 결정에 쓰는 마지막 메시지는 그대로 다듬는다.</dd></dl></details>
+    </article>
+
+    <article class="dcard k-trim">
+      <div class="dtop"><span class="id">S4</span><h3>스택 점검은 해당할 때만 부른다</h3></div>
+      <p class="one">CLAUDE.md 의 <code>stack:</code> 줄에 있는 점검만 부른다. 줄이 없을 때만 지금처럼 다 부른다.</p>
+      <div class="vis">
+        <div class="side"><span class="lab">지금 · 늘 넷 다 (1.4만 자)</span><div class="row"><span class="b cut">frontend-start</span><span class="b cut">server-start</span><span class="b cut">frontend-end</span><span class="b cut">server-end</span></div><span class="cap">넷 다 0절에서 "해당 없음"을 가리지만, 그러려고 본문 전체가 실린다.</span></div>
+        <div class="to" aria-hidden="true">→</div>
+        <div class="side"><span class="lab">바꾸면</span><div class="row"><span class="arr">이 저장소 (<code>stack: 없음</code>)</span><span class="b x">넷 다 안 부름</span></div><div class="row"><span class="arr">프론트엔드만</span><span class="b ok">frontend-start</span><span class="b ok">frontend-end</span></div></div>
+      </div>
+      <details><summary>근거와 위험</summary><dl><dt>근거</dt><dd>절차 2·7단계가 이름 규칙(<code>-start-check</code>, <code>-end-check</code>)으로 모두 부른다. 점검 스킬들도 이미 <code>stack:</code> 줄을 믿고 "해당 없음"을 돌려준다.</dd><dt>틀리면</dt><dd><code>stack:</code> 줄이 틀린 프로젝트에서 점검이 빠진다. 지금도 같은 줄을 믿으니 새로 생기는 위험은 아니다.</dd></dl></details>
+    </article>
+
+    <article class="dcard k-trim">
+      <div class="dtop"><span class="id">S5</span><h3>1단계 브랜치 판정을 글에서 스크립트로</h3></div>
+      <p class="one">브랜치 상태를 Claude 가 글을 읽고 가리던 것을, 테스트 있는 스크립트가 한 단어로 찍는다.</p>
+      <div class="vis">
+        <div class="side"><span class="lab">지금</span><div class="row"><span class="b">상태표 7줄</span><span class="arr">+</span><span class="b">git 명령 6개</span><span class="arr">→</span><span class="b">Claude 가 판단</span></div><span class="cap">11-27 커밋 다섯 개가 연달아 이 근처를 고쳤다.</span></div>
+        <div class="to" aria-hidden="true">→</div>
+        <div class="side"><span class="lab">바꾸면</span><div class="row"><span class="b nw">스크립트</span><span class="arr">→</span><span class="b">기준</span><span class="b">이 항목</span><span class="b">머지됨</span><span class="b">새 워크트리</span><span class="b">남의 것</span></div><span class="cap">절차에는 결과별 할 일 다섯 줄만 남는다.</span></div>
+      </div>
+      <details><summary>근거와 위험</summary><dl><dt>근거</dt><dd>워크트리 따기는 이미 <code>make-worktree.sh</code>와 테스트로 옮겼다. 009 의 "정해진 절차는 스크립트로"와 같은 방향이다.</dd><dt>틀리면</dt><dd>스크립트가 못 보는 상태가 생긴다. 그때는 "남의 것"으로 보고 묻게 하면 지금보다 나빠지지 않는다.</dd></dl></details>
+    </article>
+  </section>
+
+  <!-- 정할 것 -->
+  <section class="group" data-group="ask">
+    <div class="group-head"><span class="tag t-ask">사용자가 정할 것</span><p>이전 결정을 바꾸는 일이라 추천만 한다</p></div>
+
+    <article class="dcard k-ask">
+      <div class="dtop"><span class="id">U1</span><h3>원칙 24 · 플레이북 8</h3><span class="tag t-ask">016 결정</span></div>
+      <p class="one">지금 지우지 말고, 무엇이 읽히는지 재고 나서 정하자.</p>
+      <div class="vis">
+        <div class="side"><span class="lab">017 기록에 이름이 나온 것 · 2 / 32</span>
+          <div class="sq" aria-label="원칙 24개 중 2개, 플레이북 8개 중 0개">
+            <i class="hit"></i><i class="hit"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+            <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="p"></i><i class="p"></i><i class="p"></i><i class="p"></i><i class="p"></i><i class="p"></i><i class="p"></i><i class="p"></i>
+          </div>
+          <span class="cap">채운 칸: 원칙 24, 빈 칸: 플레이북 8, 보라: 이름이 나온 것(build-the-lever, encode-lessons-in-structure). 들인 뒤 끝난 항목은 017 하나뿐이라 표본이 작다.</span></div>
+        <div class="to" aria-hidden="true">→</div>
+        <div class="side"><span class="lab">추천</span><div class="row"><span class="b nw">I1 사용 기록 3~5 항목</span><span class="arr">+</span><span class="b nw">I4 기준선 비교</span></div><div class="row"><span class="arr">→</span><span class="b cut">안 읽힌 것 · 차이 없는 것 지움</span></div><div class="row"><span class="arr">→</span><span class="b ok">거듭 어겨지는 것은 검사로</span></div></div>
+      </div>
+      <details><summary>근거와 위험</summary><dl><dt>지금</dt><dd>016 에서 "가져올 것은 다 가져온다"고 정했다. 본문은 필요할 때만 읽지만 색인 5천 자는 <code>/start</code>마다 실리고, 슬래시 메뉴에 41개가 뜨고, 영어판까지 두 벌로 고친다.</dd><dt>바깥 근거</dt><dd>줄이는 쪽이다: gstack 자체 실험(깔아도 해결 수가 늘지 않음), Huntley, Shrivu(바닐라), 11-26 pstack 보고서(안 가져오기), pstack 저자 자신(11-16 에 트리거 목록을 10줄로). Vercel 평가에서는 필요할 때 읽게 둔 스킬이 사례의 56%에서 불리지 않았다. Osmani 는 일반적인 클린 코드 조언을 지우라는데, Minimize Reader Load, Type System Discipline 같은 원칙이 그쪽에 가깝다(추론).</dd><dt>반대쪽</dt><dd>SkillsBench 는 작고 집중된 스킬이 통과율을 올렸다고 한다. 그래서 한꺼번에 지우지 말고 재고 나서 골라 지운다.</dd></dl></details>
+    </article>
+
+    <article class="dcard k-ask">
+      <div class="dtop"><span class="id">U2</span><h3>영어판 <code>i18n/en/</code> 78개 파일</h3><span class="tag t-ask">CLAUDE.md 규칙</span></div>
+      <p class="one">영어로 읽는 사람이 없으면 <code>README.en.md</code> 하나만 남기자.</p>
+      <div class="vis">
+        <div class="side"><span class="lab">커밋 310개 중 영어판을 건드린 것</span><div class="hbar"><span class="s-ask" style="flex:122">122 (39%)</span><span class="s-mute" style="flex:188">188</span></div><span class="cap">원문을 고칠 때마다 번역본도 같이 고친다는 규칙 때문이다.</span></div>
+        <div class="to" aria-hidden="true">→</div>
+        <div class="side"><span class="lab">고를 것</span><div class="row"><span class="b">읽는 사람 없음 → README.en 만</span></div><div class="row"><span class="b">읽는 사람 있음 → 릴리스 때 한 번에 맞춤</span></div></div>
+      </div>
+    </article>
+
+    <article class="dcard k-ask">
+      <div class="dtop"><span class="id">U3</span><h3><code>/backlog</code>의 하위 세션 기본값</h3><span class="tag t-ask">지휘 방식</span></div>
+      <p class="one"><code>/start</code>처럼 <code>/backlog</code>도 이 세션에서 하면 질문 중계 규칙이 빠진다.</p>
+      <div class="vis">
+        <div class="side"><span class="lab">지금</span><div class="row"><span class="arr">/start</span><span class="b">사용자</span><span class="arr">↔</span><span class="b">이 세션</span></div><div class="row"><span class="arr">/backlog</span><span class="b">사용자</span><span class="arr">↔</span><span class="b">이 세션</span><span class="arr">↔</span><span class="b mg">하위 세션 (질문 중계)</span></div></div>
+        <div class="to" aria-hidden="true">→</div>
+        <div class="side"><span class="lab">바꾸면</span><div class="row"><span class="arr">둘 다</span><span class="b">사용자</span><span class="arr">↔</span><span class="b">이 세션</span></div><span class="cap">항목 하나 쓰는 일은 작다. 다만 "하위 세션은 내가 지휘" 방식과 닿으니 사용자가 고른다.</span></div>
+      </div>
+    </article>
+  </section>
+</main>
+
+<!-- 더할 것 · 둘 것 -->
+<main class="panel" id="p-add" role="tabpanel" data-panel="add">
+  <section>
+    <div class="sec-head"><h2>작게 더할 것</h2><p class="muted">모두 한두 줄이나 스크립트 하나다. I1 과 I4 는 다이어트를 근거로 하려고 먼저 둔다.</p></div>
+    <article class="dcard k-add">
+      <div class="dtop"><span class="id">I1</span><h3>무엇이 읽히는지 기록하는 훅</h3></div>
+      <p class="one">플러그인의 스킬·원칙·플레이북 파일을 읽을 때마다 한 줄씩 남긴다.</p>
+      <div class="vis">
+        <div class="side"><span class="lab">흐름</span><div class="row"><span class="b">Read 도구</span><span class="arr">→</span><span class="b nw">PostToolUse 훅</span><span class="arr">→</span><span class="b"><code>.claude/.local/usage.tsv</code></span></div></div>
+        <div class="to" aria-hidden="true">→</div>
+        <div class="side"><span class="lab">한 줄</span><div class="row"><span class="b mono">2026-12-03 · 018 · principle-laziness-protocol</span></div><span class="cap">커밋하지 않는다. 예시 줄이다.</span></div>
+      </div>
+      <details><summary>근거</summary><dl><dt>근거</dt><dd>Claude Code 팀은 사내 스킬 수백 개의 사용량을 PreToolUse 훅으로 잰다(11-26 보고서). Cursor 는 하네스 변경을 Keep Rate 로 잰다. 내장 <code>/skill-doctor</code>도 사용 빈도를 보여 주지만, 우리 원칙·플레이북은 Skill 도구가 아니라 Read 로 읽히니 거기 잡히지 않는다.</dd></dl></details>
+    </article>
+    <article class="dcard k-add">
+      <div class="dtop"><span class="id">I2</span><h3>판정에 강도 값</h3><span class="tag t-add">11-26 후보, 아직 없음</span></div>
+      <p class="one">"통과"에 어떻게 확인했는지를 붙여, 읽기만 하고 통과시킨 것을 따로 센다.</p>
+      <div class="vis">
+        <div class="side"><span class="lab">지금</span><div class="row"><span class="b ok">통과</span><span class="b cut">실패</span><span class="b">확인 못 함</span></div></div>
+        <div class="to" aria-hidden="true">→</div>
+        <div class="side"><span class="lab">바꾸면 · 통과에 붙는 값</span><div class="row"><span class="b ok">실행으로 확인</span><span class="b ok">테스트로 확인</span><span class="b mg">읽기만 함</span></div></div>
+      </div>
+      <details><summary>근거</summary><dl><dt>근거</dt><dd>Cursor orchestrate verifier 의 다섯 값, superpowers 의 "diff 로 확인 못 함" 표시. Anthropic Rust 이전(11-25)에서 테스트 통과율과 실제 일치율이 크게 갈렸다.</dd></dl></details>
+    </article>
+    <article class="dcard k-add">
+      <div class="dtop"><span class="id">I3</span><h3>크기 상한과 죽은 참조를 검사로</h3></div>
+      <p class="one">줄인 것이 다시 불지 않게, 낡은 글이 남지 않게 <code>check-repo-rules.sh</code>가 막는다.</p>
+      <div class="vis">
+        <div class="side"><span class="lab">검사 1</span><div class="row"><span class="b">SKILL.md · 절차 파일</span><span class="arr">&gt; 상한</span><span class="b cut">실패</span></div></div>
+        <div class="to" aria-hidden="true">+</div>
+        <div class="side"><span class="lab">검사 2</span><div class="row"><span class="b">없는 스킬·명령 이름 (<code>/task</code>, <code>/lead</code>)</span><span class="arr">→</span><span class="b cut">실패</span></div></div>
+      </div>
+      <details><summary>근거</summary><dl><dt>근거</dt><dd>superpowers 는 압축 뒤 잘린 스킬로 리뷰가 18라운드 돈 보고(#2481) 뒤 20,000바이트 테스트를 넣었다. 상한 값은 거기서 출발한다. Huntley 도 루프를 막는 것은 결정론적 검사라고 한다. D1 같은 낡은 글은 검사 2가 잡는다.</dd></dl></details>
+    </article>
+    <article class="dcard k-add">
+      <div class="dtop"><span class="id">I4</span><h3>무플러그인 기준선으로 재기</h3><span class="tag t-add">공식 권장</span></div>
+      <p class="one">이미 있는 eval 사례를 플러그인 없이도 돌려, 플러그인이 주는 차이(Δ)를 본다.</p>
+      <div class="vis">
+        <div class="side"><span class="lab">같은 사례</span><div class="row"><span class="b">start-plan-real</span><span class="b">real-*</span><span class="b">trigger-real</span></div></div>
+        <div class="to" aria-hidden="true">→</div>
+        <div class="side"><span class="lab">두 판</span><div class="row"><span class="b">플러그인 있음</span><span class="arr">vs</span><span class="b">없음</span><span class="arr">=</span><span class="b nw">Δ</span></div><span class="cap">판정 규칙(두 표준오차)은 012 에서 정한 것을 그대로 쓴다.</span></div>
+      </div>
+      <details><summary>근거</summary><dl><dt>근거</dt><dd>Anthropic 스킬 작성 지침이 "기준선부터 재고 그 차이만큼만 쓴다"고 한다. <code>claude plugin eval</code>에 무플러그인 기준선이 있다(v2.1.269+). 겹 줄이기 전후에도 같은 사례로 나빠지지 않았는지 본다.</dd></dl></details>
+    </article>
+  </section>
+  <section>
+    <div class="sec-head"><h2>건드리지 않을 것</h2></div>
+    <div class="two">
+      <div class="box"><span class="tag t-keep" style="justify-self:start">우리가 앞선 곳, 그대로 둔다</span>
+        <ul class="plain">
+          <li>Stop 훅이 <strong>기준 브랜치의</strong> 검증 명령으로 판정한다. 작업 브랜치가 판정 명령을 바꿔 스스로 통과할 수 없다.</li>
+          <li><code>base-tests.sh</code>와 "테스트를 약하게 고치지 않는다" 규칙. Anthropic Rust 이전에서 테스트 98% 통과에 실제 일치 25%, 약해진 assertion 100개 넘게가 나왔다. 바로 이것을 잡는 장치다.</li>
+          <li>AC 를 커밋되는 계약으로 두고 그것만 사람에게 승인받는다.</li>
+          <li>머지 허락은 그 턴에서만, 애매한 답은 승인이 아니다.</li>
+          <li>기계적 단계는 테스트 있는 스크립트(make-worktree, pick-port, next-number, base-tests).</li>
+          <li>서베이의 수집·판정 분리와 도구 제한.</li>
+          <li>"확인 못 함"을 통과로 치지 않는다.</li>
+          <li>스택 리뷰어: 012 eval 에서 frontend-reviewer 의 접근성 항목을 빼면 나빠졌다.</li>
+        </ul></div>
+      <div class="box"><span class="tag t-cut" style="justify-self:start">하지 말 것</span>
+        <ul class="plain">
+          <li>AI 가 항목마다 스스로 쓰는 학습·규칙 파일. 11-27 에 지운 판단이 맞다. 배운 것을 남기려면 사용자가 바로잡은 것만, 검사나 테스트 한 줄로, 마지막 메시지에서 제안한다.</li>
+          <li>역할 페르소나 리뷰어를 더 늘리기. gstack 실험에서 이득이 없었다.</li>
+          <li>단계마다 사람 승인(HumanLayer RPI 식). 016 에서 계획 승인을 뺀 방향과 반대다.</li>
+          <li>에이전트 자동 머지. Claude Code 기본 지침과도 다르다.</li>
+          <li>측정 없이 원칙·플레이북을 한꺼번에 지우기. 근거 없는 기준이 된다.</li>
+        </ul></div>
+    </div>
+  </section>
+</main>
+
+<!-- 순서 · 출처 -->
+<main class="panel" id="p-plan" role="tabpanel" data-panel="plan">
+  <section>
+    <div class="sec-head"><h2>이렇게 나눠 하면</h2></div>
+    <div class="order">
+      <div class="order-row"><span class="n">1</span><div><p><strong>정리 커밋 하나.</strong> 항목 없이 <code>/start</code>로 할 만한 크기다.</p><div class="row"><span class="b cut">D1</span><span class="b cut">D2</span></div></div></div>
+      <div class="order-row"><span class="n">2</span><div><p><strong>항목 "재고 막기".</strong> 이후 다이어트의 근거와 울타리다.</p><div class="row"><span class="b nw">I1</span><span class="b nw">I3</span><span class="b nw">I4</span></div></div></div>
+      <div class="order-row"><span class="n">3</span><div><p><strong>항목 "겹 줄이기".</strong> 절차·설정·설명만 바뀌고 동작은 같아야 한다. I4 의 같은 사례로 나빠지지 않았는지 본다.</p><div class="row"><span class="b mg">M1</span><span class="b mg">M2</span><span class="b mg">M3</span><span class="b jd">S1</span><span class="b jd">S2</span><span class="b jd">S3</span><span class="b jd">S4</span><span class="b nw">I2</span></div></div></div>
+      <div class="order-row"><span class="n">4</span><div><p><strong>항목 "1단계를 스크립트로".</strong> 상태 판정을 스크립트로 옮기고 시나리오 테스트로 고정한다.</p><div class="row"><span class="b jd">S5</span></div></div></div>
+      <div class="order-row"><span class="n">5</span><div><p><strong>3~5 항목 뒤.</strong> 사용 기록과 기준선을 보고 U1 을 정한다. U2, U3 는 언제든 정할 수 있다.</p><div class="row"><span class="b">U1</span><span class="b">U2</span><span class="b">U3</span></div></div></div>
+    </div>
+  </section>
+  <section class="sources">
+    <h2 style="color:var(--fg)">근거와 읽은 범위</h2>
+    <ul>
+      <li>우리 쪽: <code>plugins/workflow/</code> 스킬·절차·설정·에이전트·훅 전부, <code>docs/done/</code> 001~017 의 Final Summary 와 "사용자가 바로잡은 것", 커밋 310개 기록, eval README 셋. 숫자는 모두 직접 셌다(Python 으로 글자 수, <code>git log</code>로 커밋 수).</li>
+      <li>바깥: <code>docs/backlog/references/2026-11-26-코딩-에이전트-실무자-워크플로.md</code>와 <code>2026-11-26-pstack-분석과-차용.md</code>(원문 URL 포함), 그리고 "새 근거" 탭의 자료.</li>
+      <li>pstack: <a href="https://github.com/cursor/plugins/tree/main/pstack">cursor/plugins</a> main(4d5593e, 11-28)을 받아 <code>git ls-tree</code>의 blob 크기로 쟀다. 줄어든 폭은 10-27·11-14·11-16·11-23 스냅샷과 견줬다. 11-16 변경의 이유는 <a href="https://github.com/cursor/plugins/pull/1249">#1249</a> 커밋 메시지에서 읽었다(PR 페이지는 열지 않았다). 단어 유지율은 우리 영어판과 원본을 difflib 로 맞춘 값이다.</li>
+      <li>새 근거 표는 조사 에이전트가 원문을 열어 읽은 1차 자료만 실었다. Boris Cherny 발언은 2차 기사뿐이라 그렇게 적었다. Lauren Tan 의 "best rules are in your code"는 1차 원문을 찾지 못했다.</li>
+      <li>11-26~11-30 사이 Claude Code 새 릴리스는 없다(최신 v2.1.332, 11-25).</li>
+      <li>토큰 수는 재지 않았다. 글자 수와 바이트로만 견줬다.</li>
+    </ul>
+  </section>
+</main>
+
+</div>
+
+<script>
+(function () {
+  var names = ['summary', 'compare', 'evidence', 'weight', 'diet', 'add', 'plan'];
+  var tabs = document.querySelectorAll('.tabs a');
+  var panels = document.querySelectorAll('[data-panel]');
+  function show(name, scroll) {
+    if (names.indexOf(name) < 0) name = 'summary';
+    panels.forEach(function (p) { p.hidden = p.getAttribute('data-panel') !== name; });
+    tabs.forEach(function (t) {
+      var on = t.getAttribute('data-tab') === name;
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+      if (on && t.scrollIntoView) t.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    });
+    if (scroll) {
+      var bar = document.querySelector('.tabbar');
+      var top = bar.getBoundingClientRect().top + window.scrollY;
+      if (window.scrollY > top) window.scrollTo(0, top);
+    }
+  }
+  show(location.hash.slice(1), false);
+  window.addEventListener('hashchange', function () { show(location.hash.slice(1), true); });
+
+  // 다이어트 묶음 거르기
+  var filterBtns = document.querySelectorAll('[data-filter]');
+  function filter(kind) {
+    filterBtns.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-filter') === kind ? 'true' : 'false'); });
+    document.querySelectorAll('[data-group]').forEach(function (g) { g.hidden = kind !== 'all' && g.getAttribute('data-group') !== kind; });
+  }
+  filterBtns.forEach(function (b) { b.addEventListener('click', function () { filter(b.getAttribute('data-filter')); }); });
+
+  // 요약의 묶음 막대 → 다이어트 탭의 그 묶음
+  document.querySelectorAll('[data-jump]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var kind = b.getAttribute('data-jump');
+      if (location.hash !== '#diet') location.hash = 'diet'; else show('diet', true);
+      filter(kind);
+      var g = document.querySelector('[data-group="' + kind + '"]');
+      if (g) setTimeout(function () { g.scrollIntoView({ block: 'start' }); }, 30);
+    });
+  });
+
+  // 흐름: 지금 / 다이어트 뒤
+  var flow = document.getElementById('flow');
+  document.querySelectorAll('[data-view]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var after = b.getAttribute('data-view') === 'after';
+      flow.classList.toggle('after', after);
+      document.querySelectorAll('[data-view]').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+    });
+  });
+})();
+</script>
