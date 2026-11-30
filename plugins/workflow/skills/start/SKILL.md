@@ -101,6 +101,7 @@ metadata:
 - 잰 숫자를 보고하거나 그 숫자로 정한다 → `benchmark-checklist` 스킬.
 - 작은데 넓게 닿아 믿기 어려운 diff → 리뷰 전에 `blast-radius` 스킬.
 - PR 을 연다 → `playbooks/opening-a-pr.md`. 절차 12단계가 PR 로 머지할 때 부른다.
+- 사용자에게 보고하거나 결정을 묻는다(착수 전 질문, 마지막 메시지, 사용자가 "무슨 말이야"라고 할 때) → `explain-plainly` 스킬.
 - 남는 글(항목 파일, 마지막 메시지) → `unslop` 스킬. 문서, PR 본문, 커밋 메시지 → `technical-writing` 스킬.
 - 머지 충돌 → `fix-merge-conflicts` 스킬.
 - 리뷰 지적 → 하나씩 코드에서 확인해 따진다. 절차의 판정 에이전트가 한다.
