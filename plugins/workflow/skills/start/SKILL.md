@@ -96,7 +96,7 @@ metadata:
 - 고칠 코드가 어떻게 동작하는지 모른다 → `how` 스킬. 왜 그렇게 됐는지가 문제다 → `why` 스킬.
 - 코드를 쓰기 전 → 데이터 모양을 먼저 정한다. 함수 경계를 넘는 변경 → `architect` 스킬.
 - 화면을 바꾸거나 UI 버그를 재현한다 → `control-ui` 스킬. CLI·TUI 면 → `control-cli` 스킬. 프로젝트에 `verify-*` 스킬이 있으면 그 스킬과 기능 지도를 먼저 따른다. 스택 점검이 확인 방법을 정해 줬으면(예: frontend 의 `frontend-evaluator` 에이전트가 판정한다) 그것이 먼저이고, 이 스킬들은 화면을 모는 방법이다.
-- 프로젝트에 앱을 실제로 몰아 확인할 정해진 방법이 없다 → `create-verification-skill` 스킬. 기능 지도가 앱과 어긋난다 → `maintain-verification-skill` 스킬. `start` 흐름 안에서는 어긋난 기능만 고치고 작업 브랜치에 커밋한다. PR 을 따로 열지 않는다.
+- 프로젝트에 앱을 실제로 몰아 확인할 정해진 방법이 없다 → `create-verification-skill` 스킬(만들지는 절차 3단계 7 에서 정한다). 기능 지도가 앱과 어긋난다 → `maintain-verification-skill` 스킬. `start` 흐름 안에서는 어긋난 기능만 고치고 작업 브랜치에 커밋한다. PR 을 따로 열지 않는다.
 - "고쳤다", "빨라졌다"는 주장 → `verify-this` 스킬.
 - 잰 숫자를 보고하거나 그 숫자로 정한다 → `benchmark-checklist` 스킬.
 - 작은데 넓게 닿아 믿기 어려운 diff → 리뷰 전에 `blast-radius` 스킬.

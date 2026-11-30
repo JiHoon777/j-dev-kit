@@ -194,11 +194,11 @@ references/settings.md:28:mechanical
 - #2: `grep -n '되돌릴 수 없거나 밖으로' SKILL.md references/worker.md` → SKILL.md:43 "머지, 기준 브랜치·배포 브랜치로 푸시, 삭제, 원격 DB, 배포", worker.md:11 "(머지, 기준 브랜치·배포 브랜치로 푸시, 삭제, 원격 DB, 배포)". `grep -nF '원격 DB' references/procedure.md` → 출력 없음.
 - #3: `grep -nE 'PR 제목|PR 본문|PR 을 연다면|옛 역할 키' references/worker.md references/settings.md` → 출력 없음.
 - #4: `grep -nF` → SKILL.md:14 "끝까지 읽고 그대로 따른다", SKILL.md:18 "하위 세션을 띄우지 않는다", procedure.md:75 "플랜 모드에 들어가지 않는다", settings.md:41 `inherit`, :42 `auto`.
-- #5: `wc -c` 전 62,053 B(17,114 + 38,505 + 4,615 + 1,819), 뒤 58,453 B(15,598 + 37,086 + 4,403 + 1,366). 3,600 B 줄었다. `scripts/check-repo-rules.sh`의 `PROCEDURE_MAX_BYTES=37086`.
+- #5: `wc -c` 전 62,053 B(17,114 + 38,505 + 4,615 + 1,819), 뒤 58,501 B(15,646 + 37,086 + 4,403 + 1,366). 3,552 B 줄었다(리뷰에서 SKILL.md 에 가리킴 한 구절을 더한 뒤). `scripts/check-repo-rules.sh`의 `PROCEDURE_MAX_BYTES=37086`.
 - #7: 고치기 전 `bash scripts/test-check-repo-rules.sh` → "틀림: perl 없음 → 실패 (종료 0, 기대 1 …) / perl: command not found / 저장소 규칙 검사 통과", 58 개 중 57 개(커밋 5e03fbf). 고친 뒤 58 개 중 58 개. 항목의 재현(`perl`을 127 로 끝나는 함수로 덮고 `export -f`)으로도 "perl 을 돌리지 못해 글 속 /<이름> 검사를 하지 못했다. perl 을 PATH 에 둔다."와 끝 값 1.
 - #8: 이 맥에서는 그대로 통과한다. 같은 종류의 실패를 만들려고 git 을 감싸 `worktree list` 경로를 같은 폴더의 다른 표기(`/private/var/…` → `/var/…`)로 바꿨다. 고치기 전: "실패: 첫 줄이 워크트리 경로", "실패: 이름 없이 첫 줄이 기준 폴더", 끝 값 1(항목이 Windows 에서 본 두 시나리오와 같다). 고친 뒤: 감싼 git 과 그대로 모두 끝 값 0. `make-worktree.sh`는 바꾸지 않았다(`git diff main...HEAD -- plugins/workflow/skills/start/scripts/` 비어 있음). Windows Git Bash 에서는 돌리지 못했다.
 - #9: 이 세션이 0.21.0 실제 세션이다(플러그인 루트 `~/.claude/plugins/cache/j-dev-kit/workflow/0.21.0`). 방법: 플러그인 `skills/` 파일을 Read 도구로 읽어 훅을 일으키고, 사용 기록에 줄이 생긴 것을 본 뒤 `ps -axo pid,ppid,etime,command | grep '[l]og-read'`. 결과: 06:39:53 절차 전체(38,505 B, 남은 입력을 비우는 길) 읽기 뒤 몇 분 지나 본 `ps`에 없음. 06:54:32 기록 줄이 생기고 06:54:33 `ps`에 없음. 같은 기계의 다른 저장소 세션(todak) 훅 셋도 남지 않았다. 고칠 것 없음.
-- #6: `start-plan-real`(`--tag real-plan`)만 돌렸다. CLAUDE.md `## eval`대로 `--ablation none --runs 3 --max-cost-usd 40`, `--model opus --judge-model sonnet`, Claude Code 2.1.319. 바꾸기 전 사본 0.692 / 0.615 / 0.846(평균 0.718 ± 0.118), 바꾼 뒤 사본 0.846 / 0.846 / 0.692(0.795 ± 0.089). 실행 오류 없음, `partial` 없음. 차이 0.077 이 두 표준오차 합(0.068 + 0.051 = 0.119)보다 작아 012 규칙으로 "같음"이다. 나빠지지 않았다. 비용(API 환산) $5.46 + $5.75. 다른 사례는 `start`를 재지 않아 돌리지 않았다(`create-many`·`survey-outside`는 `backlog`, `real-*`는 리뷰어 에이전트). 원시 결과는 `.claude/.local/run-020/`.
+- #6: `start-plan-real`(`--ablation none --runs 3`) 0.718 ± 0.118 → 0.795 ± 0.089, 012 규칙으로 같음. 실행 오류 없음. 원시 결과 `.claude/.local/run-020/`.
 - #10: 019 AC #6 "기록을 다 쓴 뒤 사용 기록 훅(`hooks/log-read.sh`)을 남길지 지울지와 이유가 적혀 있다"(커밋 14dccf5).
 
 ### AC 판정
@@ -206,20 +206,36 @@ references/settings.md:28:mechanical
 - #2 통과 — 실행으로 확인 — 위 `grep` 출력. 두 목록이 같은 다섯 일이고 절차에는 그 목록이 없다
 - #3 통과 — 실행으로 확인 — `grep` 출력 없음
 - #4 통과 — 실행으로 확인 — `grep -nF` 다섯 줄
-- #5 통과 — 실행으로 확인 — `wc -c` 62,053 → 58,453 B, `PROCEDURE_MAX_BYTES=37086`
+- #5 통과 — 실행으로 확인 — `wc -c` 62,053 → 58,501 B, `PROCEDURE_MAX_BYTES=37086`
 - #6 통과 — 실행으로 확인 — eval 0.718 ± 0.118 → 0.795 ± 0.089, 012 규칙으로 같음
 - #7 통과 — 테스트로 확인 — `test-check-repo-rules.sh` 58/58, 고치기 전 57/58
 - #9 통과 — 실행으로 확인 — `ps`에 `log-read.sh` 없음, 기록 줄 06:39:53·06:54:32
 - #10 통과 — 실행으로 확인 — 019 AC #6
 - DoD #1 통과 — 실행으로 확인 — `claude plugin validate . && bash scripts/check-repo-rules.sh` 끝 값 0
 - DoD #2 통과 — 실행으로 확인 — `plugin.json` 0.21.0 → 0.21.1
-- #1, #8 은 9단계 판정에 맡긴다. #8 은 Windows 에서 돌리지 못했다
+- #1 확인 못 함 — 판정 에이전트 — 규칙 11개 중 10개는 한 번씩만 나온다(grep 을 다시 돌려 같은 출력). 1-10 의 경로가 SKILL.md:90 과 맡길 때 지시문(procedure.md:121)에 두 번 나온다. AC 가 셈에서 빼는 것은 worker.md 뿐이라, 지시문을 같은 이유로 뺄지는 AC 문구로 정해지지 않는다(사람이 정할 것)
+- #8 확인 못 함 — 판정 에이전트 — 뒤 절반(`make-worktree.sh` 그대로)은 실행으로 확인. 앞 절반 "Windows Git Bash 에서 끝 값 0"은 이 맥에서 돌릴 수 없다. 판정도 감싼 git 으로 같은 두 실패(main 판 테스트)와 통과(지금 판)를 다시 재현했다
 
 ### 마무리 점검
 
 - deslop: `check-repo-rules.sh`의 루프 안 빈 줄 가드를 뺐다. 빈 perl 결과를 찍지 않게 해 빈 줄이 생기지 않는다(커밋 621c6d7). 동작은 같다(시나리오 58 개 통과).
 - no-comments: comment-sicko 가 이 브랜치가 더한 주석 4개 중 3개를 지웠다(검사 머리말의 perl 줄, 가짜 perl 설명, `# 020 에서 더한 것` 배너). 모두 받아들였다. 코드와 이름만으로 뜻이 보인다. `test-make-worktree.sh`의 `-ef` 이유(Windows 의 git 은 `C:/…`로 쓴다)는 바꿀 수 없는 바깥 동작이라 남겼다. 되돌리거나 다시 돌린 것은 없다. 시나리오 58 개 통과.
 - 기준 소스에 대고 돌린 테스트(`base-tests.sh main 'bash {}'`): `기준에서 실패: scripts/test-check-repo-rules.sh`(perl 시나리오가 고친 것을 증명한다), `기준에서도 통과: scripts/test-make-worktree.sh`. 뒤의 것은 고친 것이 테스트 자체이고 `make-worktree.sh`는 그대로라 기준 소스에서도 통과한다. 고치기 전 테스트가 다른 표기에서 틀리는 것은 감싼 git 재현(#8 줄)으로 보였다. 규칙대로 🟡 "고친 것을 증명하지 못함"으로 지적 목록에 넣는다.
+
+### 리뷰
+
+- 띄운 것: `code-review`, `security-review`(검사 스크립트의 명령 실행이 바뀌었다). `stack: 없음`이라 스택 리뷰어는 없다. 판정 에이전트 하나가 두 보고서와 7단계의 지적(worker.md "삭제")을 합쳐 판정했다: 🔴 0, 🟡 4, ⚪ 6, 틀림 6, 기존 문제 1.
+- 고친 🟡 셋:
+  - SKILL.md 색인의 `create-verification-skill` 줄에 "(만들지는 절차 3단계 7 에서 정한다)"를 더했다. 조건을 지운 뒤 색인 줄만 보면 묻지 않고 만들 수 있었다. 조건은 다시 적지 않고 가리키기만 한다(1-3 과 같은 방식).
+  - `figure-it-out/SKILL.md` 첫 할 일을 "`## 5. 색인` 첫 문단(본문 경로)과 `### 원칙`을 읽는다"로 바꿨다. `### 원칙` 첫 줄(경로)을 지워 `/figure-it-out`을 직접 부르면 원칙 본문 경로를 잃었다.
+  - 이 항목의 eval 줄을 한 줄로 줄였다. CLAUDE.md `## eval`은 결정을 바꾼 숫자만 항목에 둔다.
+- 고치지 않은 🟡:
+  - worker.md 멈춤 목록에서 빠진 "강제 푸시"와 "실행 밖의 사람에게 가는 메시지": 사람이 정할 것. 고치려면 AC #2 를 지키려고 SKILL.md 묻는 기준 1 도 바꿔야 한다.
+  - 7단계의 "기준에서도 통과: test-make-worktree.sh": 고친 것이 테스트 자체라 기준 소스에서도 통과할 수밖에 없다(판정도 같은 의견). 고친 것의 증거는 감싼 git 재현이다.
+- ⚪ 6(고치지 않음): "삭제"가 "데이터 삭제"보다 넓다, "커밋마다 하지 않는다"가 없어졌다, perl 실패 안내가 늘 PATH 탓을 한다, README 의 검사 실패 목록에 perl 이 없다, 옛 역할 키 안내를 지웠다(AC #3), 9단계 기계적 수정에 역할 표시가 없다.
+- 틀림 6: prototype 가리킴 삭제(AC #1 이 요구), `-ef`가 상대 경로를 통과시킨다, "맡길 때"의 멈춤 목록 삭제(AC #2 가 요구), perl 2-인자 open, 가짜 perl 과 PATH 범위, 지운 안내 줄들.
+- 기존 문제 1: `check-repo-rules.sh`의 perl 은 읽지 못한 파일에 "Can't open"만 찍고 0 으로 끝난다. 앞의 `[ -f ]`가 걸러 남는 경우는 읽기 권한 없는 md 뿐이다.
+- 고친 뒤 eval 은 다시 돌리지 않았다. SKILL.md 에 더한 것은 가리킴 한 구절이고 `start-plan-real`의 3단계 계획과 상관없다.
 
 ## Final Summary
 
