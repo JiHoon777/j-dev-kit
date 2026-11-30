@@ -1,0 +1,52 @@
+---
+id: '019'
+title: 원칙·플레이북·가져온 스킬을 사용 기록과 기준선으로 정리한다
+status: To Do
+labels: [chore]
+priority: medium
+dependencies: ['018']
+created_date: 2026-11-30
+updated_date: 2026-11-30
+---
+
+## Description
+
+018 다이어트 진단의 U1 이다. 원칙 24·플레이북 8·가져온 스킬 16은 016 에서 "가져올 것은 다 가져온다"고 정했다. 들인 뒤로 실제로 읽혔는지는 모른다. 사용 기록 훅은 018 에서 처음 생겼다. 017 의 정한 것 줄에 원칙 이름이 2번 나왔지만, 이것은 인용 횟수이지 읽힌 횟수가 아니다. 바깥 근거는 모델이 이미 하는 일을 다시 적은 글은 덜라는 쪽이다(`docs/backlog/references/2026-11-30-workflow-다이어트-진단.html`, 조사 노트 `docs/backlog/references/research_notes/2026-11-30-workflow-다이어트-진단/바깥-근거.md`). 018 의 사용 기록 훅(`~/.claude/workflow-usage.tsv`)으로 실제 읽힌 것을 모은 뒤 정리한다.
+
+- 기록이 놓치는 경로: 사용자가 직접 친 슬래시 명령(`/architect`, `/principle-…` 같은 것)은 Read 도 Skill 도구도 거치지 않아 남지 않는다. 기록에 없다고 안 쓰인 것은 아니다.
+- 시작 조건: 0.21.0 으로 `/start` 항목을 3개 이상 마친 뒤 시작한다. 그전에는 기록이 모자란다.
+
+이번에 빼는 것: `start`·`backlog` 본체, 스택 점검, 리뷰·판정 에이전트.
+
+## Acceptance Criteria
+
+<!-- AC:BEGIN -->
+
+- [ ] #1 0.21.0 이후 항목 3개 이상의 사용 기록을 원칙·플레이북·가져온 스킬별 읽힌 횟수로 센 표가 Implementation Notes 에 있다. 기록을 모은 기간과, 기록이 놓치는 경로가 함께 적혀 있다
+- [ ] #2 기록에 한 번도 나오지 않은 것마다, 직접 부른 적이 있는지 사용자에게 확인한 결과와 함께 지울지 남길지와 이유가 적혀 있다
+- [ ] #3 지운 것은 지우기 전과 뒤를 작업 범위의 eval 로 견준 결과가 Implementation Notes 에 있고, 012 판정 규칙으로 나빠지지 않았다. eval 은 CLAUDE.md `## eval`을 따르고, 플러그인 없는 기준선은 필요할 때만 쓴다
+- [ ] #4 지운 것이 `start` 색인, README 두 개, `kit-help`, `THIRD_PARTY_NOTICES.md`에서도 빠졌고 `check-repo-rules.sh`가 통과한다
+- [ ] #5 사용자가 바로잡은 것이나 리뷰 지적에서 두 번 이상 어겨진 원칙은 검사·테스트·린트로 옮겨졌거나, 옮기지 못한 이유가 적혀 있다
+
+<!-- AC:END -->
+
+## Definition of Done
+
+<!-- DOD:BEGIN -->
+
+- [ ] #1 `claude plugin validate . && bash scripts/check-repo-rules.sh` 통과
+- [ ] #2 `plugin.json` `version`을 올렸다
+
+<!-- DOD:END -->
+
+## Implementation Plan
+
+만들 때는 비워 둔다. `/start`가 계획을 적는다.
+
+## Implementation Notes
+
+작업하며 알게 된 것, 계획에서 바뀐 것.
+
+## Final Summary
+
+`/start`가 쓴다: 바뀐 것, 리뷰에서 고친 것, 미룬 것, 그대로 둔 지적과 이유, 사용자가 바로잡은 것.
