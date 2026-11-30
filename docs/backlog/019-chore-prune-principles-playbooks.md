@@ -6,7 +6,7 @@ labels: [chore]
 priority: medium
 dependencies: ['018']
 created_date: 2026-11-30
-updated_date: 2026-11-30
+updated_date: 2026-12-01
 ---
 
 ## Description
@@ -28,6 +28,7 @@ updated_date: 2026-11-30
 - [ ] #3 지운 것은 지우기 전과 뒤를 작업 범위의 eval 로 견준 결과가 Implementation Notes 에 있고, 012 판정 규칙으로 나빠지지 않았다. eval 은 CLAUDE.md `## eval`을 따르고, 플러그인 없는 기준선은 필요할 때만 쓴다
 - [ ] #4 지운 것이 `start` 색인, README 두 개, `kit-help`, `THIRD_PARTY_NOTICES.md`에서도 빠졌고 `check-repo-rules.sh`가 통과한다
 - [ ] #5 사용자가 바로잡은 것이나 리뷰 지적에서 두 번 이상 어겨진 원칙·규칙은 검사·테스트·린트로 옮겨졌거나, 옮기지 못한 이유가 적혀 있다. 리뷰 후보 D 의 둘(지운 개념이 다시 나옴, 범위 밖 eval 실행)은 이 항목을 마칠 때까지 몇 번 나왔는지가 적혀 있다
+- [ ] #6 기록을 다 쓴 뒤 사용 기록 훅(`hooks/log-read.sh`)을 남길지 지울지와 이유가 적혀 있다
 
 <!-- AC:END -->
 
