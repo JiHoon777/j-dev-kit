@@ -168,7 +168,7 @@ plugins/workflow/skills/frontend-{start,end}-check/(scripts/dev-server.sh, diff-
 plugins/workflow/skills/server-{start,end}-check/(scripts/config-check.sh)   서버·Supabase 점검
 plugins/workflow/agents/            frontend-reviewer.md, design-reviewer.md, frontend-evaluator.md, api-reviewer.md, supabase-reviewer.md, survey-collector.md, survey-judge.md, comment-sicko.md
 plugins/workflow/hooks/             hooks.json, verify-on-stop.sh (Stop 훅), log-read.sh (사용 기록)
-plugins/workflow/evals/             eval 사례 11개와 README
+plugins/workflow/evals/             eval 사례 7개와 README
 scripts/check-repo-rules.sh         저장소 규칙 검사
 scripts/test-*.sh                   검사 스크립트·검증 훅·플러그인 스크립트의 시나리오 테스트
 ```

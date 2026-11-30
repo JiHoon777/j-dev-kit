@@ -170,7 +170,7 @@ plugins/workflow/skills/frontend-{start,end}-check/ (scripts/dev-server.sh, diff
 plugins/workflow/skills/server-{start,end}-check/ (scripts/config-check.sh)   server and Supabase checks
 plugins/workflow/agents/            frontend-reviewer.md, design-reviewer.md, frontend-evaluator.md, api-reviewer.md, supabase-reviewer.md, survey-collector.md, survey-judge.md, comment-sicko.md
 plugins/workflow/hooks/             hooks.json, verify-on-stop.sh (Stop hook), log-read.sh (usage log)
-plugins/workflow/evals/             11 eval cases and their README
+plugins/workflow/evals/             7 eval cases and their README
 scripts/check-repo-rules.sh         repository rule check
 scripts/test-*.sh                   scenario tests for the check script, the verify hook and the plugin scripts
 ```

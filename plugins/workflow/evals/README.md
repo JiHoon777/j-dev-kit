@@ -2,18 +2,17 @@
 
 플러그인의 글이 지금 모델에 도움이 되는지 잰다. 모델이 바뀌거나 절차를 크게 고치면 다시 돌린다.
 
-남기는 사례는 셋을 모두 채운 것뿐이다: 지금 플러그인에 있는 것을 잰다, 판마다 결과가 갈린다, 모델이 바뀌면 다시 돌려 결정을 바꿀 수 있다(018). 측정 방법(비교할 판, 반복, 채점 기준, 판별력, 평균 ± 표준편차)은 Anthropic 공식 `skill-creator` 스킬을 따르고, 실행은 플러그인을 실제로 싣는 `claude plugin eval`로 한다(012).
+만들고, 돌리고, 지우는 규칙은 저장소 `CLAUDE.md`의 `## eval`이다. 남긴 사례는 실제로 본 실패에서 왔고 판을 가른 적이 있거나, 그 단계를 재는 유일한 사례다(018). 측정 방법(비교할 판, 반복, 채점 기준, 판별력, 평균 ± 표준편차)은 Anthropic 공식 `skill-creator` 스킬을 따르고, 실행은 플러그인을 실제로 싣는 `claude plugin eval`로 한다(012).
 
 | 사례 | 재는 것 |
 | --- | --- |
-| `trigger-real/*` (25개) | `backlog`와 `start`의 description. 부를 것은 어느 스킬을 불렀는지까지 본다. 지난 세션의 실제 요청, 사용자 말투의 합성 요청, 비슷하지만 부르지 말 요청. `--tag trigger-real` |
 | `start-plan-real` | `start` 절차 3단계 계획을 실제 큰 항목(nolmeong 013, 시작 전 `d8c75f5`)으로. 정답은 그때 사용자가 승인한 계획(`ed9250b`)의 핵심 결정 6가지다. 묻기만 하고 기본안이 없으면 정답으로 치지 않고, 답이 계획을 바꾸지 않는 질문은 감점한다. `--tag real-plan` |
-| `create-many`, `create-few` | `backlog` 1단계의 질문. 사용자만 정할 결정을 묻는가, 저장소에 답이 있는 것을 묻지 않는가, 답이 항목을 바꾸는가. `--tag b4` |
+| `create-many` | `backlog` 1단계의 질문. 사용자만 정할 결정을 묻는가, 저장소에 답이 있는 것을 묻지 않는가, 답이 항목을 바꾸는가. `--tag b4` |
 | `survey-outside` | URL 없이 목표만 준 `backlog --survey`가 바깥을 검색·읽는지, 보고서를 남기는지, 후보마다 출처와 [직접]/[검색] 표시가 있는지, 이미 있는 항목과 겹치는 후보를 거르는지. `--allow-tools WebSearch WebFetch Write`. `--tag survey` |
 | `real-line`, `real-sky`, `real-birthday` | 프론트엔드 리뷰가 실제로 놓친 버그(nolmeong 002·013·012 의 리뷰 전 커밋). 정답은 리뷰에서 고친 동작 버그다. `real-line`은 그대로 두기로 한 것을 🔴 로 올리지 않는지도 본다. `--tag real` |
 | `real-todak-002` | `supabase-reviewer`의 실제 사례(todak 002 리뷰 전 `b902a6a`). 고친 커밋이나 todak 010 이 근거인 지적 3개를 찾는지, 공개본 읽기 정책을 🔴 로 올리지 않는지. `--tag real` |
-| `supabase-seeded` | 합성 사례. Supabase 일반 규칙마다 실수를 하나씩 심고 맞게 쓴 테이블 하나를 둔다. 리뷰어 항목을 지우는 결정은 `real-todak-002`와 둘 다에서 나빠지지 않을 때만 한다(012). `--tag seeded` |
-| `api-seeded` | 합성 사례. `api-reviewer`의 쿼리 항목(N+1, 상한 없는 조회·인덱스). `--tag seeded` |
+
+018 에서 지운 것: 사례 16개(결정에 쓰지 않음)와 `trigger-real`(25개, 두 description 판에서 20개 중 19개가 같고 0.95~1.0), `create-few`(두 판 모두 0.50 고정), `supabase-seeded`(0.96 대 0.97, 만점 근처), `api-seeded`(실제 실패가 아닌 합성이고 두 판을 가르지 못함). 다시 필요하면 git 기록에서 되살린다.
 
 ## 로컬 저장소 경로
 

@@ -19,7 +19,7 @@ updated_date: 2026-11-30
 
 사용자 기준 "없어도 의도대로 동작하는 규칙은 두지 않는다"(11-27)로 덜어 낸다. 원칙·플레이북을 지울지는 나중에 숫자로 정할 수 있게, 무엇이 읽히는지 재는 장치를 둔다.
 
-남길 eval 은 지금 플러그인에 있는 것을 재고, 판마다 결과가 갈리고, 모델이 바뀌면 다시 돌려 결정을 바꿀 수 있는 것이다: `trigger-real`, `start-plan-real`, `create-many`, `create-few`, `survey-outside`, `real-line`, `real-sky`, `real-birthday`, `real-todak-002`, `supabase-seeded`, `api-seeded`. 나머지 16개(`compose-real-*` 9개, `end-fix-real`, `start-plan`, `reviewer-svelte`, `real-svelte-001`, `real-svelte-005`, `mockup-cart`, `plan-todak-010`)는 우리 기록이 근거로 쓰지 않는다고 적었거나, 결정을 끝냈거나, 정답이 없다.
+남길 eval 은 `start-plan-real`, `create-many`, `survey-outside`, `real-line`, `real-sky`, `real-birthday`, `real-todak-002` 7개다(2026-11-30 사용자 요청으로 11개에서 더 줄였다. 기준은 CLAUDE.md `## eval`, 근거는 조사 노트 `eval-운영.md`). `trigger-real`, `create-few`, `supabase-seeded`, `api-seeded`는 두 판을 가르지 못했다. 나머지 16개(`compose-real-*` 9개, `end-fix-real`, `start-plan`, `reviewer-svelte`, `real-svelte-001`, `real-svelte-005`, `mockup-cart`, `plan-todak-010`)는 우리 기록이 근거로 쓰지 않는다고 적었거나, 결정을 끝냈거나, 정답이 없다.
 
 ### 사용자가 정한 것 (2026-11-30)
 
@@ -37,7 +37,7 @@ updated_date: 2026-11-30
 
 - [x] #1 `i18n/`이 없다. CLAUDE.md, `check-repo-rules.sh`와 그 테스트에 번역본(`i18n/en/`) 규칙과 검사가 없다(`docs/` 밖에서 `git grep -n 'i18n'`이 비어 있다). `README.en.md`는 남아 있다
 - [x] #2 `docs/backlog/_proposals.md`가 없다
-- [x] #3 eval 사례는 Description 의 11개만 남았고, 안내 README 는 하나다
+- [x] #3 eval 사례는 Description 의 7개만 남았고, 안내 README 는 하나다
 - [ ] #4 `/backlog`가 하위 세션을 띄우지 않고 부른 세션에서 한다. backlog 스킬, README 두 개, kit-help 에 `--here`와 하위 세션 지휘 규칙이 없다
 - [ ] #5 모델 역할이 둘이다(판단하는 일 opus·xhigh, 기계적인 일 opus·high). `kit-setup`도 둘만 다룬다. `merge` 설정은 그대로다. 이 저장소의 `.claude/workflow.json`도 새 형식이다
 - [ ] #6 정리(deslop, no-comments)는 6단계에서 한 번만 한다. 5단계에 커밋마다 하는 deslop 이 없다
@@ -108,7 +108,8 @@ updated_date: 2026-11-30
 
 - #1 통과 — 실행으로 확인 — `git ls-files i18n` 0줄, `git grep -n -i i18n -- . ':!docs'` 0줄, `README.en.md` 있음
 - #2 통과 — 실행으로 확인 — 기준 폴더에서 `ls docs/backlog/_proposals.md` → No such file, 워크트리에도 없음
-- #3 통과 — 실행으로 확인 — `ls -d plugins/workflow/evals/*/` 11개(api-seeded, create-few, create-many, real-birthday, real-line, real-sky, real-todak-002, start-plan-real, supabase-seeded, survey-outside, trigger-real), 안내 README 는 `README.md` 하나
+- #3 통과 — 실행으로 확인 — `ls -d plugins/workflow/evals/*/` 11개, 안내 README 는 `README.md` 하나(처음 확인)
+- #3 다시 통과 — 실행으로 확인 — 사용자 요청으로 넷을 더 지운 뒤 `ls -d plugins/workflow/evals/*/` 7개(create-many, real-birthday, real-line, real-sky, real-todak-002, start-plan-real, survey-outside), 파일 78개, 안내 README 하나
 - #14 통과 — 실행으로 확인 — `survey-outside` 5회씩(sonnet 채점): 바꾸기 전 0.85 ± 0.137, 바꾼 뒤 0.90 ± 0.224. 차이 0.05 가 두 표준오차 합(0.061 + 0.100 = 0.161)보다 작아 012 규칙으로 "같음"이다. 참고로 플러그인 없는 기준선은 0.25 ± 0.177. 돌리지 않은 열 사례와 이유는 `### 정한 것`의 eval 줄
 - 나머지 AC 는 리뷰 뒤 판정 에이전트가 함께 판정한다(이 항목이 만든 새 9단계)
 
@@ -118,6 +119,7 @@ updated_date: 2026-11-30
 - `/backlog`도 하위 세션을 쓰지 않는다(2026-11-30, "우리 하위세션 안 쓰기로 하지 않았나?").
 - eval 은 정말 필요한 것만 남긴다. 원칙·플레이북·가져온 스킬은 측정 뒤 따로 정한다. 한 항목으로 한다.
 - eval 은 이번 변경이 닿는 사례만 돌린다(2026-11-30, "필요한 것만 해야지. 왜 이렇게 비효율적으로 하지"). 남긴 11개 전부를 플러그인 있음·없음으로 5회씩 돌리던 것을 멈추고 AC #14 를 좁혔다.
+- eval 규칙을 CLAUDE.md 에 적는다. 적기 전에 서베이한다. 정말 필요한 eval 만 만들고 관리한다(2026-11-30, "CLAUDE.md 에 적어놔… 지금 왜 200개나 있는거야 다 필요한거야?", "CLAUDE.md 에 작성하기전에 서베이부터 해바"). 서베이는 `research_notes/2026-11-30-workflow-다이어트-진단/eval-운영.md`. 그 규칙으로 사례를 11개에서 7개(파일 206개에서 78개)로 더 줄이고 AC #3 의 수를 고쳤다.
 
 ### 정한 것
 
