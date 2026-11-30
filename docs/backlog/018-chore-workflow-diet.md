@@ -119,6 +119,18 @@ updated_date: 2026-11-30
 - 사용 기록은 `~/.claude/workflow-usage.tsv`에 둔다 — 저장소에 커밋되지 않고, 여러 프로젝트를 한 파일로 모아 다이어트 판단에 쓸 수 있다 — 위치를 바꾸면 환경 변수 하나, 낮음
 - 브랜치 상태 판정 스크립트는 `branch-state.sh <기준> <이름>`이 한 단어를 찍게 한다 — 상태표를 테스트로 고정한다(`principle-build-the-lever`) — 빠진 상태는 "other"로 떨어져 묻게 되니 지금보다 나빠지지 않는다
 - eval 을 PowerShell 에서 돌릴 때 `C:\Program Files\Git\bin`을 PATH 앞에 둔다 — 첫 실행에서 scaffold 가 "bash 없음"으로 모두 실패했다 — 없음
+- `docs/backlog/_proposals.md`는 추적되지 않는 로컬 파일(.gitignore)이라 기준 폴더에서 지우고 그 무시 줄도 지웠다 — AC #2. 그 파일을 쓰던 scout 는 006 에서 지웠다 — git 으로 되돌릴 수 없다. 남은 아이디어 한 줄은 근거 보고서에 있다, 낮음
+- eval 프롬프트 셋(`create-few`, `create-many`, `survey-outside`)에서 `--here`를 뺐다 — 인자가 없어졌다 — 전후 비교에서 프롬프트 글이 조금 다르다, 낮음
+- `stack:` 줄과 점검은 스킬 이름 앞부분(`frontend`, `server`)으로 맞춘다 — `kit-setup`과 점검 스킬이 이미 쓰는 값이다 — 이름 규칙을 어긴 다른 플러그인 점검은 줄이 있을 때 빠진다, 낮음
+- AC 판정 기록은 `Implementation Notes`의 `### AC 판정`에 둔다. AC 줄 글은 바꾸지 않는다 — AC 는 사용자가 승인한 계약이다 — 없음
+- `frontend-evaluator`는 고치지 않았다 — 그 통과는 화면에서 본 것이라 늘 "실행으로 확인"이고, 절차 6단계가 그렇게 적는다(`principle-laziness-protocol`) — 없음
+- `kit-help`는 README 를 마켓플레이스 사본(`~/.claude/plugins/marketplaces/j-dev-kit/README.md`)에서 읽고, 없으면 공개본을 읽는다 — 플러그인 캐시에는 README 가 없다 — 경로가 바뀌면 공개본으로 떨어진다, 낮음
+- 스크립트 셋(검사, `branch-state.sh`, `log-read.sh`)과 테스트는 하위 에이전트에 맡겼고 diff 를 직접 읽었다. 테스트 51·31·29 개 모두 통과를 다시 돌려 확인했다 — 범위가 파일로 나뉘어 함께 돌릴 수 있었다(`principle-separate-before-serializing-shared-state`) — 없음
+- `branch-state.sh`는 `base`를 `fresh`보다 먼저 본다(에이전트가 고름) — 워크트리에 기준 브랜치가 체크아웃돼 있으면 `fresh` 조건에도 맞아 4단계가 기준 브랜치 이름을 바꿔 버린다. 테스트가 이 경우를 고정한다 — 없음
+- 사용 기록 훅은 `async: true`로 돌린다 — 동기로 두면 Read 마다 약 150 ms(빈 bash 훅만으로 143 ms)를 기다린다. 공식 hooks 문서: async 는 결과를 막지 않고 백그라운드로 돌고 timeout 은 걸리지 않는다 — 스크립트가 멈추면 프로세스가 남는다. 스크립트는 입력을 끝까지 읽고 끝나 위험은 낮다
+- 사용자가 직접 친 슬래시 명령(`/start` 등)은 기록되지 않는다 — Skill 도구도 Read 도 거치지 않는다. 원칙·플레이북은 Read 로 읽혀 남는다. U1 판단에 필요한 것은 원칙·플레이북이다 — 진입 스킬 사용 횟수는 따로 재야 한다, 낮음
+- Skill 훅 입력의 이름 필드를 `tool_input.skill`로 본다 — 공식 문서에 Skill 입력 형식이 없고, Skill 도구 스키마(`skill`, `args`)에서 추론했다 — 틀리면 `workflow:` 스킬 호출만 기록에서 빠진다, 낮음
+- README 두 개와 `kit-help`의 옛 이름 문제 해결 줄(`/task`, superpowers, 옛 플러그인 이름)을 줄이고 "안 불린다" 줄을 더했다 — 다섯 프로젝트 모두 새 판이고, 옛 명령 이름은 #13 의 죽은 참조 검사에 걸린다. 11-30 에 실제로 겪은 로드 실패다 — 옛 판을 쓰는 사람이 있으면 안내가 줄어든다, 낮음
 
 ## Final Summary
 

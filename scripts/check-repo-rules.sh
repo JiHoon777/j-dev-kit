@@ -1,37 +1,32 @@
 #!/usr/bin/env bash
 # 저장소 규칙 검사. CLAUDE.md 의 검증 명령이 부른다.
-# 1. plugins/ 의 마크다운마다 i18n/en/ 에 같은 경로의 번역본이 있다(plugins/*/evals/ 의 eval 사례는 뺀다).
+# 1. 스킬·에이전트 마크다운에 셸 주입 줄(!`명령`)이 없다. Bash 가 막힌 곳에서 그 줄 하나가 스킬 호출 전체를 멈춘다.
 # 2. marketplace.json 의 플러그인마다 plugin.json 과 설명이 같고, README 두 개의 목록에 있다.
-# 5. 스킬·에이전트 마크다운(번역본 포함)에 셸 주입 줄(!`명령`)이 없다. Bash 가 막힌 곳에서 그 줄 하나가 스킬 호출 전체를 멈춘다.
-# 7. 두 벌인 port_open(start 의 pick-port.sh, frontend-start-check 의 dev-server.sh)의 본문이 같다.
+# 3. 두 벌인 port_open(start 의 pick-port.sh, frontend-start-check 의 dev-server.sh)의 본문이 같다.
+# 4. SKILL.md 가 20000 B 를 넘지 않는다. start 절차 파일이 PROCEDURE_MAX_BYTES 를 넘지 않는다.
+# 5. plugins/ 의 마크다운(evals 제외), README 두 개, CLAUDE.md 가 없는 이름을 가리키지 않는다.
+#    workflow:<이름> 은 workflow 의 스킬이나 에이전트, 백틱 안 첫 낱말 /<이름> 은 이 저장소의 스킬이나 known_cmds.
 # 기준 브랜치(인자, 기본 main. 없으면 origin/<기준>) 대비:
-# 3. 원문 마크다운을 고쳤으면 번역본도 고쳤다.
-# 4. 바뀐 플러그인은 plugin.json 의 version 을 올렸다(내리지 않았다).
-# 6. 바뀐 스크립트(plugins/ 의 .sh, evals 제외. 이 스크립트)의 짝 테스트 scripts/test-<이름>.sh 와
+# 6. 바뀐 플러그인은 plugin.json 의 version 을 올렸다(내리지 않았다).
+# 7. 바뀐 스크립트(plugins/ 의 .sh, evals 제외. 이 스크립트)의 짝 테스트 scripts/test-<이름>.sh 와
 #    바뀐 짝 테스트를 돌려 통과한다. 짝이 없거나 시간 제한(CHECK_TESTS_TIMEOUT)을 넘으면 실패. 오래 걸리니 맨 마지막에 돈다.
 # 저장소 루트에서 돈다. 어기면 이유를 적고 1로 끝난다.
-# 이 스크립트를 고치면 6이 scripts/test-check-repo-rules.sh 를 돌린다.
+# 이 스크립트를 고치면 7이 scripts/test-check-repo-rules.sh 를 돌린다.
 
 base_branch=${1:-main}
 git() { command git -c core.quotePath=false "$@"; } # 한글 경로를 그대로
 cd "$(git rev-parse --show-toplevel)" || exit 1
 fail=0
-evals_re='^(i18n/en/)?plugins/[^/]+/evals/' # eval 사례는 원문 마크다운이 아니다
+evals_re='^plugins/[^/]+/evals/' # eval 사례는 플러그인 글이 아니다
+# 플러그인 마크다운: 추적하는 파일과 아직 추가하지 않은 파일. 지웠지만 스테이징하지 않은 파일은 읽을 때 뺀다
+plugin_md=$(git ls-files --cached --others --exclude-standard -- 'plugins/*.md' | grep -vE "$evals_re")
 
-# 1. 번역본 짝 (추적하는 파일과 아직 추가하지 않은 파일. 지웠지만 스테이징하지 않은 파일은 뺀다)
-while IFS= read -r f; do
-  [ -f "$f" ] || continue
-  [ -f "i18n/en/$f" ] && continue
-  echo "번역본 없음: $f → i18n/en/$f"
-  fail=1
-done < <(git ls-files --cached --others --exclude-standard -- 'plugins/*.md' | grep -vE "$evals_re")
-
-# 5. 셸 주입 줄
+# 1. 셸 주입 줄
 while IFS= read -r f; do
   [ -f "$f" ] && grep -qF '!`' "$f" || continue
   echo "셸 주입 줄: $f. 스킬을 불러올 때 셸을 돌리지 말고, 절차가 명령을 직접 돌리게 한다."
   fail=1
-done < <(git ls-files --cached --others --exclude-standard -- 'plugins/*.md' 'i18n/en/plugins/*.md' | grep -vE "$evals_re")
+done <<< "$plugin_md"
 
 # 2. marketplace.json 의 플러그인: 설명 일치와 README 목록
 # JSON 은 한 줄에 키 하나라고 본다. "<키>": "<문자열>" 줄이 아닌 줄에서만 괄호를 세어 깊이를 안다.
@@ -79,7 +74,7 @@ for readme in README.md README.en.md; do
   done
 done
 
-# 7. 두 벌인 port_open (스킬 폴더마다 스크립트를 따로 둔다)
+# 3. 두 벌인 port_open (스킬 폴더마다 스크립트를 따로 둔다)
 port_files=(plugins/workflow/skills/start/scripts/pick-port.sh plugins/workflow/skills/frontend-start-check/scripts/dev-server.sh)
 bodies=()
 for f in "${port_files[@]}"; do
@@ -92,30 +87,66 @@ if [ -n "${bodies[0]}" ] && [ -n "${bodies[1]}" ] && [ "${bodies[0]}" != "${bodi
   fail=1
 fi
 
+# 4. 크기. SKILL.md 는 스킬을 부를 때마다 통째로 실린다
+while read -r size f; do
+  [ -f "$f" ] && [ "$size" -gt 20000 ] || continue # wc 의 마지막 total 줄은 파일이 아니다
+  echo "SKILL.md 가 20000 B 를 넘는다: $f ($size B). 긴 내용은 그 스킬의 references/ 로 옮긴다."
+  fail=1
+done < <(wc -c plugins/*/skills/*/SKILL.md 2> /dev/null)
+# 018 을 마친 크기. 늘리려면 이유를 커밋 메시지에 적는다
+PROCEDURE_MAX_BYTES=38474
+procedure=plugins/workflow/skills/start/references/procedure.md
+if [ ! -f "$procedure" ]; then
+  echo "절차 파일 없음: $procedure. 옮기거나 이름을 바꿨으면 이 검사도 맞춘다."
+  fail=1
+elif size=$(($(wc -c < "$procedure"))) && [ "$size" -gt "$PROCEDURE_MAX_BYTES" ]; then
+  echo "절차 파일이 상한을 넘는다: $procedure ($size B, 상한 $PROCEDURE_MAX_BYTES B). 줄이거나, 늘려야 하면 상한을 올리고 이유를 커밋 메시지에 적는다."
+  fail=1
+fi
+
+# 5. 없는 이름
+# 이 저장소 밖의 명령(Claude Code 내장, 다른 플러그인)과 명령처럼 보이는 경로. 볼 파일에 새로 쓰면 여기에 더한다
+known_cmds=' plugin mcp model loop dedupe tmp '
+skills=' '
+for f in plugins/*/skills/*/SKILL.md; do
+  [ -f "$f" ] && f=${f%/SKILL.md} && skills+="${f##*/} "
+done
+files=()
+while IFS= read -r f; do
+  [ -f "$f" ] && files+=("$f")
+done < <(printf '%s\n' "$plugin_md" README.md README.en.md CLAUDE.md)
+while IFS=: read -r f n m; do
+  case $m in
+    workflow:*)
+      name=${m#workflow:}
+      [ -f "plugins/workflow/skills/$name/SKILL.md" ] || [ -f "plugins/workflow/agents/$name.md" ] && continue
+      echo "없는 이름: $f:$n $m. plugins/workflow/skills/$name/SKILL.md 도 plugins/workflow/agents/$name.md 도 없다."
+      ;;
+    *)
+      name=${m#\`/} name=${name%?} # 앞의 `/ 와 뒤의 공백이나 `
+      [[ $skills$known_cmds == *" $name "* ]] && continue
+      echo "없는 명령: $f:$n /$name. 이 저장소의 스킬(plugins/*/skills/)에도 check-repo-rules.sh 의 known_cmds 에도 없다."
+      ;;
+  esac
+  fail=1
+done < <([ "${#files[@]}" = 0 ] || grep -HnoE '`/[a-z][a-z0-9-]*[ `]|workflow:[A-Za-z0-9_-]+' "${files[@]}")
+
 for ref in "$base_branch" "origin/$base_branch"; do
   base=$(git merge-base "$ref" HEAD 2>/dev/null) && break
 done
 if [ -z "$base" ]; then
-  echo "기준 브랜치 '$base_branch' 를 찾지 못해 번역본 갱신, version, 짝 테스트 검사를 건너뛴다."
+  echo "기준 브랜치 '$base_branch' 를 찾지 못해 version, 짝 테스트 검사를 건너뛴다."
   exit "$fail"
 fi
 
 # 기준 대비 바뀐 파일: 커밋, 작업 폴더, 아직 추가하지 않은 파일.
 # 이름 바꿈은 지우기와 더하기로 본다(옮긴 쪽 플러그인도 바뀐 것이다).
 changed=$(
-  { git diff --name-only --no-renames "$base" -- plugins/ i18n/en/plugins/ scripts/
-    git ls-files --others --exclude-standard -- plugins/ i18n/en/plugins/ scripts/; } | sort -u
+  { git diff --name-only --no-renames "$base" -- plugins/ scripts/
+    git ls-files --others --exclude-standard -- plugins/ scripts/; } | sort -u
 )
 
-# 3. 원문을 고치면 번역본도 (지운 원문과 번역본이 없는 원문은 뺀다. 없는 것은 1이 알린다)
-while IFS= read -r f; do
-  [ -f "$f" ] && [ -f "i18n/en/$f" ] || continue
-  printf '%s\n' "$changed" | grep -qxF "i18n/en/$f" && continue
-  echo "번역본 그대로: $f 를 고쳤는데 i18n/en/$f 는 바뀌지 않았다."
-  fail=1
-done < <(printf '%s\n' "$changed" | grep -E '^plugins/.*\.md$' | grep -vE "$evals_re")
-
-# 4. version 올리기
+# 6. version 올리기
 for p in $(printf '%s\n' "$changed" | grep '^plugins/' | cut -d/ -f2 | sort -u); do
   manifest="plugins/$p/.claude-plugin/plugin.json"
   [ -f "$manifest" ] || continue # 지운 플러그인
@@ -134,7 +165,7 @@ for p in $(printf '%s\n' "$changed" | grep '^plugins/' | cut -d/ -f2 | sort -u);
   fi
 done
 
-# 6. 바뀐 스크립트의 짝 테스트 (지운 파일은 뺀다. 같은 테스트는 한 번만)
+# 7. 바뀐 스크립트의 짝 테스트 (지운 파일은 뺀다. 같은 테스트는 한 번만)
 # 테스트 하나는 CHECK_TESTS_TIMEOUT 초(기본 540)가 지나면 끊는다. Stop 훅의 기본 시간 제한(600초)보다 짧게 두어
 # 멈춘 테스트가 훅째 취소되지 않고 실패로 남게 한다. timeout 명령이 없으면(macOS 기본) 끊지 않는다.
 limit=${CHECK_TESTS_TIMEOUT:-540}
