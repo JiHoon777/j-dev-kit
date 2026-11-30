@@ -21,11 +21,13 @@
 
 ## 다시 돌리기
 
+먼저 무엇을 돌릴지 고른다. 이번 변경이 닿는 사례만 돌린다(위 표의 "재는 것"이 바뀐 파일에 닿는지 본다). 실행 한 번이 Claude Code 세션 하나라 사례 전부를 여러 번 돌리면 비용이 크다. 플러그인 없는 기준선(`--ablation with-without`)은 무엇을 덜어낼지 정할 때만 돌린다(018).
+
 1. 이 플러그인 폴더를 비교할 판마다 `.claude/.local/` 아래로 복사하고, 잴 문구를 판에 맞게 넣거나 지운다. 사본의 Stop 훅(`hooks/`)은 지운다.
-2. 사본마다 돌린다. `--ablation with-without`이면 플러그인 없는 기준선도 함께 돈다. LLM 채점은 시험받는 모델과 다른 `sonnet`으로 한다. 셸 도구는 주지 않는다(Windows 에는 eval 샌드박스가 없다).
+2. 사본마다 돌린다. 평소에는 `--ablation none`, 기준선이 필요할 때만 `--ablation with-without`이다. LLM 채점은 시험받는 모델과 다른 `sonnet`으로 한다. 셸 도구는 주지 않는다(Windows 에는 eval 샌드박스가 없다).
 
 ```bash
-claude plugin eval <사본> --ablation with-without --scaffold --trust-plugin --model opus --judge-model sonnet --runs 5 --no-publish --threshold 0 -j 3 --json <사본>.json
+claude plugin eval <사본> --ablation none --scaffold --trust-plugin --model opus --judge-model sonnet --runs 5 --no-publish --threshold 0 -j 3 --json <사본>.json
 ```
 
    - Windows PowerShell 에서 돌리면 scaffold 가 `bash`를 찾도록 `C:\Program Files\Git\bin`을 PATH 앞에 둔다. 없으면 모든 실행이 "bash 없음"으로 실패한다.

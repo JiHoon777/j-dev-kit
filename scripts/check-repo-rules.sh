@@ -5,23 +5,20 @@
 # 3. 두 벌인 port_open(start 의 pick-port.sh, frontend-start-check 의 dev-server.sh)의 본문이 같다.
 # 4. SKILL.md 가 20000 B 를 넘지 않는다. start 절차 파일이 PROCEDURE_MAX_BYTES 를 넘지 않는다.
 # 5. plugins/ 의 마크다운(evals 제외), README 두 개, CLAUDE.md 가 없는 이름을 가리키지 않는다.
-#    workflow:<이름> 은 workflow 의 스킬이나 에이전트, 백틱 안 첫 낱말 /<이름> 은 이 저장소의 스킬이나 known_cmds.
+#    workflow:<이름> 은 workflow 의 스킬이나 에이전트, 백틱 안 첫 낱말 /<이름> 은 이 저장소의 스킬, outside_cmds, path_words.
 # 기준 브랜치(인자, 기본 main. 없으면 origin/<기준>) 대비:
 # 6. 바뀐 플러그인은 plugin.json 의 version 을 올렸다(내리지 않았다).
 # 7. 바뀐 스크립트(plugins/ 의 .sh, evals 제외. 이 스크립트)의 짝 테스트 scripts/test-<이름>.sh 와
 #    바뀐 짝 테스트를 돌려 통과한다. 짝이 없거나 시간 제한(CHECK_TESTS_TIMEOUT)을 넘으면 실패. 오래 걸리니 맨 마지막에 돈다.
 # 저장소 루트에서 돈다. 어기면 이유를 적고 1로 끝난다.
-# 이 스크립트를 고치면 7이 scripts/test-check-repo-rules.sh 를 돌린다.
 
 base_branch=${1:-main}
 git() { command git -c core.quotePath=false "$@"; } # 한글 경로를 그대로
 cd "$(git rev-parse --show-toplevel)" || exit 1
 fail=0
-evals_re='^plugins/[^/]+/evals/' # eval 사례는 플러그인 글이 아니다
-# 플러그인 마크다운: 추적하는 파일과 아직 추가하지 않은 파일. 지웠지만 스테이징하지 않은 파일은 읽을 때 뺀다
+evals_re='^plugins/[^/]+/evals/'
 plugin_md=$(git ls-files --cached --others --exclude-standard -- 'plugins/*.md' | grep -vE "$evals_re")
 
-# 1. 셸 주입 줄
 while IFS= read -r f; do
   [ -f "$f" ] && grep -qF '!`' "$f" || continue
   echo "셸 주입 줄: $f. 스킬을 불러올 때 셸을 돌리지 말고, 절차가 명령을 직접 돌리게 한다."
@@ -74,7 +71,6 @@ for readme in README.md README.en.md; do
   done
 done
 
-# 3. 두 벌인 port_open (스킬 폴더마다 스크립트를 따로 둔다)
 port_files=(plugins/workflow/skills/start/scripts/pick-port.sh plugins/workflow/skills/frontend-start-check/scripts/dev-server.sh)
 bodies=()
 for f in "${port_files[@]}"; do
@@ -87,13 +83,11 @@ if [ -n "${bodies[0]}" ] && [ -n "${bodies[1]}" ] && [ "${bodies[0]}" != "${bodi
   fail=1
 fi
 
-# 4. 크기. SKILL.md 는 스킬을 부를 때마다 통째로 실린다
 while read -r size f; do
   [ -f "$f" ] && [ "$size" -gt 20000 ] || continue # wc 의 마지막 total 줄은 파일이 아니다
   echo "SKILL.md 가 20000 B 를 넘는다: $f ($size B). 긴 내용은 그 스킬의 references/ 로 옮긴다."
   fail=1
 done < <(wc -c plugins/*/skills/*/SKILL.md 2> /dev/null)
-# 018 을 마친 크기. 늘리려면 이유를 커밋 메시지에 적는다
 PROCEDURE_MAX_BYTES=38474
 procedure=plugins/workflow/skills/start/references/procedure.md
 if [ ! -f "$procedure" ]; then
@@ -104,9 +98,9 @@ elif size=$(($(wc -c < "$procedure"))) && [ "$size" -gt "$PROCEDURE_MAX_BYTES" ]
   fail=1
 fi
 
-# 5. 없는 이름
-# 이 저장소 밖의 명령(Claude Code 내장, 다른 플러그인)과 명령처럼 보이는 경로. 볼 파일에 새로 쓰면 여기에 더한다
-known_cmds=' plugin mcp model loop dedupe tmp '
+outside_cmds=' plugin mcp model loop dedupe '
+path_words=' tmp '
+slash_cmd_re='^`/([a-z][a-z0-9-]*)'
 skills=' '
 for f in plugins/*/skills/*/SKILL.md; do
   [ -f "$f" ] && f=${f%/SKILL.md} && skills+="${f##*/} "
@@ -123,9 +117,9 @@ while IFS=: read -r f n m; do
       echo "없는 이름: $f:$n $m. plugins/workflow/skills/$name/SKILL.md 도 plugins/workflow/agents/$name.md 도 없다."
       ;;
     *)
-      name=${m#\`/} name=${name%?} # 앞의 `/ 와 뒤의 공백이나 `
-      [[ $skills$known_cmds == *" $name "* ]] && continue
-      echo "없는 명령: $f:$n /$name. 이 저장소의 스킬(plugins/*/skills/)에도 check-repo-rules.sh 의 known_cmds 에도 없다."
+      [[ $m =~ $slash_cmd_re ]] && name=${BASH_REMATCH[1]}
+      [[ $skills$outside_cmds$path_words == *" $name "* ]] && continue
+      echo "없는 명령: $f:$n /$name. 이 저장소의 스킬(plugins/*/skills/)에도 check-repo-rules.sh 의 outside_cmds 에도 없다."
       ;;
   esac
   fail=1
@@ -146,7 +140,6 @@ changed=$(
     git ls-files --others --exclude-standard -- plugins/ scripts/; } | sort -u
 )
 
-# 6. version 올리기
 for p in $(printf '%s\n' "$changed" | grep '^plugins/' | cut -d/ -f2 | sort -u); do
   manifest="plugins/$p/.claude-plugin/plugin.json"
   [ -f "$manifest" ] || continue # 지운 플러그인
@@ -165,7 +158,6 @@ for p in $(printf '%s\n' "$changed" | grep '^plugins/' | cut -d/ -f2 | sort -u);
   fi
 done
 
-# 7. 바뀐 스크립트의 짝 테스트 (지운 파일은 뺀다. 같은 테스트는 한 번만)
 # 테스트 하나는 CHECK_TESTS_TIMEOUT 초(기본 540)가 지나면 끊는다. Stop 훅의 기본 시간 제한(600초)보다 짧게 두어
 # 멈춘 테스트가 훅째 취소되지 않고 실패로 남게 한다. timeout 명령이 없으면(macOS 기본) 끊지 않는다.
 limit=${CHECK_TESTS_TIMEOUT:-540}

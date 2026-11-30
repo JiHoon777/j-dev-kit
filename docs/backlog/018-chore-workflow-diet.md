@@ -35,9 +35,9 @@ updated_date: 2026-11-30
 
 <!-- AC:BEGIN -->
 
-- [ ] #1 `i18n/`이 없다. CLAUDE.md, `check-repo-rules.sh`와 그 테스트에 번역본(`i18n/en/`) 규칙과 검사가 없다(`docs/` 밖에서 `git grep -n 'i18n'`이 비어 있다). `README.en.md`는 남아 있다
-- [ ] #2 `docs/backlog/_proposals.md`가 없다
-- [ ] #3 eval 사례는 Description 의 11개만 남았고, 안내 README 는 하나다
+- [x] #1 `i18n/`이 없다. CLAUDE.md, `check-repo-rules.sh`와 그 테스트에 번역본(`i18n/en/`) 규칙과 검사가 없다(`docs/` 밖에서 `git grep -n 'i18n'`이 비어 있다). `README.en.md`는 남아 있다
+- [x] #2 `docs/backlog/_proposals.md`가 없다
+- [x] #3 eval 사례는 Description 의 11개만 남았고, 안내 README 는 하나다
 - [ ] #4 `/backlog`가 하위 세션을 띄우지 않고 부른 세션에서 한다. backlog 스킬, README 두 개, kit-help 에 `--here`와 하위 세션 지휘 규칙이 없다
 - [ ] #5 모델 역할이 둘이다(판단하는 일 opus·xhigh, 기계적인 일 opus·high). `kit-setup`도 둘만 다룬다. `merge` 설정은 그대로다. 이 저장소의 `.claude/workflow.json`도 새 형식이다
 - [ ] #6 정리(deslop, no-comments)는 6단계에서 한 번만 한다. 5단계에 커밋마다 하는 deslop 이 없다
@@ -48,7 +48,7 @@ updated_date: 2026-11-30
 - [ ] #11 1단계의 브랜치 상태를 스크립트가 판정하고, 그 시나리오 테스트가 검증 명령에서 돈다. 절차에는 상태표 대신 결과별로 할 일만 있다
 - [ ] #12 플러그인의 스킬·원칙·플레이북 파일을 읽을 때마다 날짜·항목(브랜치)·파일이 한 줄씩 남는다. 기록은 커밋되지 않는 곳에 둔다. 훅에 시나리오 테스트가 있다
 - [ ] #13 `check-repo-rules.sh`가 SKILL.md 가 20,000 B 를 넘을 때, start 절차 파일이 이 항목을 마친 크기를 넘을 때, 없는 스킬·명령 이름(예: `/task`, `/lead`)을 가리키는 글이 있을 때 실패한다. 시나리오 테스트가 있다
-- [ ] #14 남긴 eval 을 이 항목 전, 이 항목 뒤, 플러그인 없는 기준선 세 판으로 돌린 결과(평균 ± 표준편차, 차이)가 Implementation Notes 에 있고, 바꾼 뒤가 012 판정 규칙으로 나빠지지 않았다
+- [x] #14 남긴 eval 가운데 이번 변경이 닿는 사례를 이 항목 전과 뒤로 돌린 결과(평균 ± 표준편차)가 Implementation Notes 에 있고, 바꾼 뒤가 012 판정 규칙으로 나빠지지 않았다. 닿지 않아 돌리지 않은 사례와 그 이유가 적혀 있다(2026-11-30 사용자가 좁힘)
 - [ ] #15 README 두 개와 kit-help 가 바뀐 것과 맞고, workflow `version`이 올랐다
 
 <!-- AC:END -->
@@ -104,11 +104,20 @@ updated_date: 2026-11-30
 - `claude plugin validate . && bash scripts/check-repo-rules.sh`: 통과(2026-11-30, main 57b21e7).
 - 스택 점검: `workflow:frontend-start-check`, `workflow:server-start-check` 모두 해당 없음(CLAUDE.md `stack: 없음`).
 
+### AC 판정
+
+- #1 통과 — 실행으로 확인 — `git ls-files i18n` 0줄, `git grep -n -i i18n -- . ':!docs'` 0줄, `README.en.md` 있음
+- #2 통과 — 실행으로 확인 — 기준 폴더에서 `ls docs/backlog/_proposals.md` → No such file, 워크트리에도 없음
+- #3 통과 — 실행으로 확인 — `ls -d plugins/workflow/evals/*/` 11개(api-seeded, create-few, create-many, real-birthday, real-line, real-sky, real-todak-002, start-plan-real, supabase-seeded, survey-outside, trigger-real), 안내 README 는 `README.md` 하나
+- #14 통과 — 실행으로 확인 — `survey-outside` 5회씩(sonnet 채점): 바꾸기 전 0.85 ± 0.137, 바꾼 뒤 0.90 ± 0.224. 차이 0.05 가 두 표준오차 합(0.061 + 0.100 = 0.161)보다 작아 012 규칙으로 "같음"이다. 참고로 플러그인 없는 기준선은 0.25 ± 0.177. 돌리지 않은 열 사례와 이유는 `### 정한 것`의 eval 줄
+- 나머지 AC 는 리뷰 뒤 판정 에이전트가 함께 판정한다(이 항목이 만든 새 9단계)
+
 ### 사용자가 정한 것
 
 - 번역본 `i18n/`은 모두 지우고 `README.en.md`는 남긴다(2026-11-30).
 - `/backlog`도 하위 세션을 쓰지 않는다(2026-11-30, "우리 하위세션 안 쓰기로 하지 않았나?").
 - eval 은 정말 필요한 것만 남긴다. 원칙·플레이북·가져온 스킬은 측정 뒤 따로 정한다. 한 항목으로 한다.
+- eval 은 이번 변경이 닿는 사례만 돌린다(2026-11-30, "필요한 것만 해야지. 왜 이렇게 비효율적으로 하지"). 남긴 11개 전부를 플러그인 있음·없음으로 5회씩 돌리던 것을 멈추고 AC #14 를 좁혔다.
 
 ### 정한 것
 
@@ -131,6 +140,11 @@ updated_date: 2026-11-30
 - 사용자가 직접 친 슬래시 명령(`/start` 등)은 기록되지 않는다 — Skill 도구도 Read 도 거치지 않는다. 원칙·플레이북은 Read 로 읽혀 남는다. U1 판단에 필요한 것은 원칙·플레이북이다 — 진입 스킬 사용 횟수는 따로 재야 한다, 낮음
 - Skill 훅 입력의 이름 필드를 `tool_input.skill`로 본다 — 공식 문서에 Skill 입력 형식이 없고, Skill 도구 스키마(`skill`, `args`)에서 추론했다 — 틀리면 `workflow:` 스킬 호출만 기록에서 빠진다, 낮음
 - README 두 개와 `kit-help`의 옛 이름 문제 해결 줄(`/task`, superpowers, 옛 플러그인 이름)을 줄이고 "안 불린다" 줄을 더했다 — 다섯 프로젝트 모두 새 판이고, 옛 명령 이름은 #13 의 죽은 참조 검사에 걸린다. 11-30 에 실제로 겪은 로드 실패다 — 옛 판을 쓰는 사람이 있으면 안내가 줄어든다, 낮음
+- 앞 줄 바로잡기: `log-read.sh`는 입력을 끝까지 읽지 않고 `tool_input`이 닫힐 때까지만 읽는다(comment-sicko 가 짚음). 그 뒤 읽기를 멈추고 바로 끝나니 async 로 남는 프로세스 위험이 낮다는 판단은 그대로다
+- 이 실행의 5~9단계는 이 항목이 만든 새 절차를 따랐다: 커밋마다 deslop 을 하지 않았고, AC 판정은 9단계 판정에 합친다. 실행 중인 판(0.20.0) 절차와 다르다 — 새 절차를 처음 써 보는 실행이고, 6단계 정리가 브랜치 전체를 다시 보니 결과물은 같다 — 새 9단계에 빈틈이 있으면 이 항목의 판정에서 드러난다, 낮음
+- eval(AC #14): 남긴 11개 전부를 플러그인 있음·없음 5회씩 돌리던 것은 51분 만에 멈췄다(결과 없음). 이번 변경이 닿는 것은 `survey-outside`뿐이라 그것만 쓴다. 나머지 열 사례가 닿지 않는 이유: `trigger-real`은 `start`·`backlog` description 을 재는데 바꾸지 않았다. `real-*`·`supabase-seeded`·`api-seeded`는 리뷰어 에이전트를 재는데 바꾸지 않았다. `start-plan-real`은 프롬프트가 1~2단계를 건너뛰고 3단계(계획)를 재는데 3단계는 바꾸지 않았다. `create-few`·`create-many`는 `backlog` 1단계 질문을 재는데 그 절은 그대로이고, 지운 하위 세션 갈래는 옛 프롬프트도 `--here`로 건너뛰던 길이다 — 계획 때 영향 범위를 따지지 않고 "전부 세 판"으로 잡은 것이 낭비였다 — 없음
+- eval README 에 "이번 변경이 닿는 사례만 돌린다. 기준선은 덜어낼지 정할 때만" 줄을 더했다 — 같은 낭비를 글이 아닌 첫 단계에서 막는다(`principle-encode-lessons-in-structure`) — 없음
+- 정리(6단계): deslop 은 고칠 것이 없었다(스크립트 머리 주석은 이웃 스크립트와 같은 관례). no-comments: comment-sicko 가 주석 46개를 지우고 MUST KILL 10개를 붙였다. 9개를 받아들여 고쳤다(`log-read.sh`의 이름 넷과 `nocasematch`를 경로 비교에만 걸기, 검사의 `known_cmds`를 `outside_cmds`·`path_words`로 나누고 이름을 정규식으로 꺼내기, 테스트 도우미 이름 셋). `plugin_md` 하나는 받아들이지 않았다: 그 목록을 쓰는 두 곳이 모두 `[ -f ]`로 거른다. 고치다 테스트 도우미의 이름을 잘못 바꿔 6개가 깨졌고 바로 고쳤다. 테스트 29·31·51 개 통과
 
 ## Final Summary
 

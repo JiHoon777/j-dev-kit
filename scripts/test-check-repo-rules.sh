@@ -30,7 +30,7 @@ EOF
 }
 pick_port=plugins/workflow/skills/start/scripts/pick-port.sh
 procedure=plugins/workflow/skills/start/references/procedure.md
-procedure_max=$(sed -n 's/^PROCEDURE_MAX_BYTES=\([0-9][0-9]*\).*/\1/p' "$check") # 상한은 실제 저장소 크기를 따라 바뀐다
+procedure_max=$(sed -n 's/^PROCEDURE_MAX_BYTES=\([0-9][0-9]*\).*/\1/p' "$check")
 dev_server=plugins/workflow/skills/frontend-start-check/scripts/dev-server.sh
 port_fn() { # 위 주석 줄. 실제처럼 주석은 다르고 본문은 같다
   printf '%s\nport_open() {\n  local p=$1\n  return 2\n}\n\nport_open 1\n' "$1"
@@ -85,8 +85,8 @@ EOF
 edit() { for f; do echo "고침" >> "$f"; done; }
 bump() { sed -i "s/\"version\": \"0.1.0\"/\"version\": \"${2:-0.1.1}\"/" "plugins/$1/.claude-plugin/plugin.json"; }
 md() { edit "plugins/$1/skills/a.md"; }
-bytes() { printf "%$1s" '' > "$2"; } # bytes <크기> <파일>: 그 크기의 파일
-skill() { mkdir -p "plugins/$1/skills/$2" && echo "# $2" > "plugins/$1/skills/$2/SKILL.md"; } # skill <플러그인> <스킬>
+bytes() { printf "%$1s" '' > "$2"; }
+skill() { mkdir -p "plugins/$1/skills/$2" && echo "# $2" > "plugins/$1/skills/$2/SKILL.md"; }
 
 # 시나리오: 준비 함수
 s_none()             { :; }
@@ -220,7 +220,6 @@ scenario "port_open 다름 → 실패"                1 s_port_diff         "por
 scenario "port_open 없음 → 실패"                1 s_port_missing      "port_open 을 찾지 못함: $dev_server"
 scenario "짝 테스트가 멈춤 → 시간 초과로 실패"  1 s_test_hangs        "테스트 실패(3초 시간 초과): scripts/test-tool.sh"
 scenario "테스트가 표준 입력 읽음 → 뒤도 돌림"  1 s_test_reads_stdin  "테스트 실패: scripts/test-pick-port.sh"
-# 018 에서 더한 것
 scenario "SKILL.md 20,000 B 넘음 → 실패"        1 s_skill_big         "SKILL.md 가 20000 B 를 넘는다: plugins/alpha/skills/big/SKILL.md"
 scenario "SKILL.md 20,000 B 딱 → 통과"          0 s_skill_at_limit
 scenario "절차 파일이 상한을 넘음 → 실패"        1 s_procedure_big     "절차 파일이 상한을 넘는다: $procedure"

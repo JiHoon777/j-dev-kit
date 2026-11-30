@@ -11,7 +11,6 @@
 #   merged           다른 w/ 브랜치이고 기준에 더할 것이 없다(squash 머지와 커밋 없는 브랜치 포함)
 #   other            그 밖
 # 판정할 수 없으면(깃 저장소가 아님, 기준 브랜치가 없음) 이유를 표준 오류에 쓰고 2로 끝난다.
-# 이 스크립트를 고치면 scripts/test-branch-state.sh 를 돌린다.
 
 usage() { echo "사용법: bash branch-state.sh <기준 브랜치> <이름>" >&2; exit 2; }
 [ "$#" = 2 ] && [ -n "$1" ] && [ -n "$2" ] || usage
