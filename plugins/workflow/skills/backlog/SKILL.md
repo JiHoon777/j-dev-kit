@@ -1,7 +1,7 @@
 ---
 name: backlog
 description: 백로그 항목을 만들 때 쓴다. 사용자가 할 일을 백로그 항목으로 만들자고 하면 부른다. 자료(로그, 이슈 등)나 목표를 보고 고칠 것을 항목으로 뽑자고 하면 --survey 로 부른다. 항목을 구현하는 일은 start 스킬이 한다. 항목 이야기 없이 바로 고쳐 달라는 요청에는 쓰지 않는다.
-argument-hint: "<한두 문장> [--here] | --survey <목표> [자료…] [--internal] [--here]"
+argument-hint: "<한두 문장> | --survey <목표> [자료…] [--internal]"
 allowed-tools: Bash(git status *), Bash(git branch --show-current), Bash(git branch --list *), Bash(git log *), Bash(git diff *), Bash(ls *)
 metadata:
   author: JiHoon777 <65200592+JiHoon777@users.noreply.github.com>
@@ -15,15 +15,7 @@ metadata:
 
 만들 것: 인자. `--survey`로 시작하면 `${CLAUDE_SKILL_DIR}/references/survey.md`를 Read 도구로 끝까지 읽고 따른다.
 
-## 어디서 하나
-
-- **인자에 `--here`가 있으면:** 떼어 내고 이 세션에서 한다.
-- **그 밖:** 하위 세션을 띄운다.
-  1. 사용자가 열어 보고 직접 대화할 수 있는 세션을 새로 시작하는 도구(예: 데스크톱 앱의 `start_session`)가 없으면, 이 세션에서 한다고 한 줄 알리고 절차를 따른다.
-  2. 이 세션이 기준 폴더의 기준 브랜치에 있을 때만 띄운다. 워크트리 안이거나(`git rev-parse --path-format=absolute --git-dir --git-common-dir`의 두 줄이 다르면) 다른 브랜치면 이 세션에서 하고, 항목 커밋이 지금 브랜치에 들어간다고 알린다. 같은 폴더를 두 세션이 함께 쓰면 커밋과 인덱스가 섞인다.
-  3. 세션 하나를 이 폴더 그대로(워크트리 없이) 띄운다. 사용자가 시킨 일이니 제안으로 올리지 않고 바로 시작한다. 모델과 노력은 `${CLAUDE_SKILL_DIR}/../start/references/settings.md`의 `session` 역할을 따른다.
-  4. 그 세션은 이 대화를 볼 수 없다. 지시문은 "`backlog` 스킬을 `<인자> --here`로 불러 그 절차를 따른다", "질문과 승인 요청은 턴의 마지막 메시지에 빠짐없이 쓰고 멈춘다" 두 줄과, 이 대화에서 사용자가 말한 배경이나 정한 것(있을 때만)이다.
-  5. 세션 링크를 알린다. 그 일은 이 세션에서 하지 않고, 이 세션이 지휘한다. 하위 세션이 턴을 끝내면 질문과 승인 요청은 빠짐없이 사용자에게 보여 주고 답을 사용자의 말 그대로 전한다. 결과(커밋, 바뀐 파일)는 직접 확인해 보고한다. 사용자가 하위 세션에서 직접 답했으면 그것을 받아들인다.
+부른 세션에서 한다. 하위 세션을 띄우지 않는다. 기준 브랜치가 아닌 곳(작업 브랜치, 워크트리)에서 부르면 항목 커밋이 지금 브랜치에 들어간다고 알린다.
 
 프로젝트 CLAUDE.md 에서 기준 브랜치(없으면 `main`)와 항목에 쓸 언어(없으면 대화의 언어)를 읽는다. 프로젝트 CLAUDE.md 의 규칙이 이 스킬보다 우선한다.
 

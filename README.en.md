@@ -24,7 +24,7 @@ There is one plugin. It has no dependency plugins. Stack checks run only when th
 
 ## Stacks
 
-`workflow` runs the same loop in every project. The checks that differ per project (framework rules, migrations, screen verification) belong to stack check skills. `/start` calls every stack check. It calls the start checks before implementation and the end checks before the review. Each check runs only when the item touches its area; otherwise it drops out as "not applicable".
+`workflow` runs the same loop in every project. The checks that differ per project (framework rules, migrations, screen verification) belong to stack check skills. `/start` calls the start checks before implementation and the end checks before the review. If CLAUDE.md has a `stack:` line, it calls only the checks named there, and none for `stack: 없음` (none). A check it calls runs only when the item touches its area; otherwise it drops out as "not applicable".
 
 ```mermaid
 flowchart LR
@@ -43,7 +43,7 @@ flowchart LR
 | frontend | package.json has a framework such as react or svelte | Gives the framework rules. Makes mockups for a new screen. Verifies in the browser when the UI changes | Checks for leftover debug code and the lockfile. `frontend-reviewer` reviews, and `design-reviewer` too when a screen changed |
 | server | There are Node server dependencies or Supabase | Gives the transaction and migration rules. Blocks commands that change a remote database | Checks for missing migrations and config keys. `api-reviewer` and `supabase-reviewer` review |
 
-The `stack:` line in CLAUDE.md sets which stacks run (for example `stack: frontend, server`, or `stack: 없음` (none) if there are none). Without the line, the checks decide from the code. Supabase is covered by the server check even if you only call it from the frontend.
+The `stack:` line in CLAUDE.md sets which stacks run (for example `stack: frontend, server`, or `stack: 없음` (none) if there are none). Without the line, every check is called and decides from the code. Supabase is covered by the server check even if you only call it from the frontend.
 
 ## Quick start
 
@@ -76,7 +76,7 @@ For `stack:`, see [Stacks](#stacks) above. The superpowers plugin is not used. I
 
 ```
 /backlog Add a login screen               # make the item docs/backlog/001-….md
-/start 001                                # in a new session: implement → verify → review → merge
+/start 001                                # in a new worktree: implement → verify → review → merge
 /start Fix the login button label         # right away in this session, no item
 /kit-help What do I run before a commit?  # ask how to use it
 ```
@@ -91,18 +91,18 @@ For `stack:`, see [Stacks](#stacks) above. The superpowers plugin is not used. I
 ```
 
 - **What it asks:** only five things. Work that cannot be undone or that goes outside (merging, pushing to the base or a deploy branch, deleting, a remote DB, deploying), work that changes settings outside the project or shared settings (CLAUDE.md), product or taste decisions that code or a run cannot settle, choosing what to do, and states that could lose work. It decides the rest and writes it into the item file as `decision — reason — cost if wrong`. It does not get the plan approved. If you say "let me see the plan", it shows the plan and waits.
-- **Sub-sessions:** `/backlog` opens a session and only reports its link. The sub-session's questions are shown in the starting session, which passes on the answers and, when the sub-session finishes, checks the result and reports first. Where sessions cannot be opened (outside the desktop app), or with `--here`, the work happens in this session. `/start` does not open a sub-session. It always works in this session, after pulling the base branch up to date and moving into a new worktree off it (on a `w/<item>` branch).
+- **Sessions:** `/backlog` and `/start` work in the session that called them. They do not open sub-sessions. `/start` pulls the base branch up to date and moves into a new worktree off it (on a `w/<item>` branch).
 - **/start <task>:** given words that are not a backlog item, it does not create an item and does the work right away in this session. In the first message it restates the goal, the smallest change, and the condition for calling it done, then goes on. Verification and the last message are the same, and the review is sized to the change.
 - **/backlog:** shows the full Acceptance Criteria of the item draft and gets approval. It is the only contract a person checks before implementation.
 - **/backlog --survey:** splits the goal into research questions and researches the repository and the outside (official docs, issues, precedents, practitioners' writing) with subagents in parallel. The collector agent has only read and web tools and note writing; the judge agent has only read and web tools. It shows the candidates a judge agent filtered, together with draft ACs, and writes only the ones picked. The report is committed to `docs/backlog/references/`. To leave out the outside, `--internal`.
-- **/start:** baseline verification → stack checks → restating the goal and picking a playbook → pre-start questions (once, only when there are any) → implementation → cleanup (deslop) → verification → AC judgment → review (`code-review`, plus `security-review` and stack reviewers when needed) → fixing, without asking, the 🔴 and 🟡 findings the judge agent found valid → one last message → merge. Called on a work branch that already exists, it continues from the step that remains.
+- **/start:** baseline verification → stack checks → restating the goal and picking a playbook → pre-start questions (once, only when there are any) → implementation → cleanup (deslop, once at the end) → verification → review (`code-review`, plus `security-review` and stack reviewers when needed) → one judge agent judges the ACs and the review findings together → fixing, without asking, the valid 🔴 and 🟡 findings → one last message → merge. Called on a work branch that already exists, it continues from the step that remains.
 - **Last message:** asks every remaining decision at once: the findings for a person to decide, the "later" candidates, and how to merge. Each decision comes with a recommendation, the evidence, and the risk. The base branch is pushed only on request.
-- **Judgment:** Acceptance Criteria are checked off only with command output or a judge agent other than the implementing session. If the same AC still fails after three fixes, it stops and hands over. A new test that passes without the fixed code is flagged as 🟡.
+- **Judgment:** Acceptance Criteria are checked off only with command output or a judge agent other than the implementing session. Each pass carries how it was checked: by running it, by a test, or by reading only. The last message counts the read-only passes. If the same AC still fails after three fixes, it stops and hands over. A new test that passes without the fixed code is flagged as 🟡.
 - **Running to the end:** say "run it to the end" or "I'm stepping away" and it does not stop. It asks only about the merge and work that cannot be undone, decides the other questions by its recommendation, and collects them in the last message.
 - **Subagent rules:** every time an agent is launched, the first line of its brief has it read the rules file (`start/references/worker.md`). The bar in the brief is the whole bar, the agent does not ask a person, and it reports what it chose and why.
 - **Principles, skills, playbooks:** the `start` skill has a "when → what" index, and each body is its own skill, read when it is used. They do not fire on their own, and you can invoke them directly, as in `/architect`, `/how` or `/deslop`. There are 24 principles, 16 skills (architect, figure-it-out, blast-radius, how, why, creating a verification skill, control-ui, deslop, no-comments and others), and 8 playbooks (investigation, feature, bug-fix, refactoring, prototype, perf-issue, hillclimb, opening-a-pr). For an item no playbook fits, figure-it-out designs the steps for that work. They were brought in from [pstack](https://github.com/cursor/plugins/tree/main/pstack) and [cursor-team-kit](https://github.com/cursor/plugins/tree/main/cursor-team-kit).
 - **Merge setting:** written as `merge` in `.claude/workflow.json` (project) or `~/.claude/workflow.json` (user). `local` merges into the base branch locally and pushes. `pr` opens a PR that targets the base branch. `/kit-setup` asks and writes it. Once set, `/start` does not ask how to merge at the end; it asks only whether to merge that way. Without it, `/start` asks how.
-- **Model settings:** the model and effort that sub-sessions and subagents use are written per role (`session`, `implement`, `review`, `judge`, `mechanical`, `explore`) in `.claude/workflow.json` (project) or `~/.claude/workflow.json` (user). `/kit-setup` asks and writes them. Without a file, the defaults match pstack's. Every role runs on Opus: sub-sessions, implementation, review, and judging at effort `xhigh`, and mechanical fixes and exploration at `high`. Fable runs only when you name it for the task or Opus has failed the same brief twice. The main session's model is set by `model` and `effortLevel` in the Claude Code settings, and `/kit-setup` can write those keys too.
+- **Model settings:** the model and effort that subagents use are written for two roles (`judgment`: implementation, review, judging; `mechanical`: mechanical fixes and exploration) in `.claude/workflow.json` (project) or `~/.claude/workflow.json` (user). `/kit-setup` asks and writes them. Without a file, the defaults match pstack's. Both run on Opus: `judgment` at effort `xhigh`, `mechanical` at `high`. Fable runs only when you name it for the task or Opus has failed the same brief twice. The main session's model is set by `model` and `effortLevel` in the Claude Code settings, and `/kit-setup` can write those keys too.
 - **/kit-help:** ask what to use when. It gives the answer and one command line to send, and does not start work.
 
 </details>
@@ -111,6 +111,7 @@ For `stack:`, see [Stacks](#stacks) above. The superpowers plugin is not used. I
 <summary>What runs on its own (verify hook, ports, worktrees, design)</summary>
 
 - **Verify hook:** on a `w/` branch, when the item's Definition of Done is checked and Claude stops, it runs the `verify command:` from the base branch's CLAUDE.md. On failure it sends Claude back with the output. It does not run again while the code is unchanged. It waits up to 30 minutes. On Windows it needs Git Bash.
+- **Usage log:** each time a skill, principle, or playbook file of the plugin is read, or a `workflow:` skill is called, one line (date, repository, branch, file) goes to `~/.claude/workflow-usage.tsv`. It shows what is really used, so what to cut can be decided from data. Nothing is written into the repository.
 - **Ports:** with `- 웹 포트: 5000` (web port) and `- 서버 포트: 6000` (server port) under `## 작업 설정` (work settings) in CLAUDE.md, each item uses `base port + item number` (item 007 → 5007, 6007). Ports in use are skipped by going up by 1. If you work on several projects together, keep base ports 1000 apart per project (for example A on 5000 and 6000, B on 7000 and 8000).
 - **Worktrees:** if a worktree is created inside the repository (for example `.claude/worktrees/`), leave that folder out of test and lint settings. For a worktree `/start` made, after the merge, close the session and remove it from the base folder with `git worktree remove <path>` and `git branch -d w/<name>`.
 - **Browser check (frontend):** when the UI changes, the `frontend-evaluator` agent, not the implementing session, judges each AC on the running screen.
@@ -141,10 +142,8 @@ For `stack:`, see [Stacks](#stacks) above. The superpowers plugin is not used. I
 
 | Symptom | Fix |
 | --- | --- |
-| `/task` cannot be found | It was split in two. Creating an item is `/backlog`, and implementation through to the merge is `/start`. `/start` also carries on with the review and the merge. |
-| `frontend@j-dev-kit` or `server@j-dev-kit` cannot be found | They were merged into `workflow`. Remove the two lines from `enabledPlugins` in the project's `.claude/settings.json` and update `workflow`. Agent names changed to the form `workflow:frontend-reviewer`. |
-| superpowers cuts into the plan | It is no longer used. Turn off the `superpowers` plugin and delete the `## superpowers` paragraph from CLAUDE.md. |
-| `supabase@j-dev-kit`, `architecture@j-dev-kit`, or `design@j-dev-kit` cannot be found | All were merged into `workflow` or removed. Remove them from `enabledPlugins`. Supabase checks are done by `server-start-check` and `server-end-check`, DESIGN.md and mockups by `ui-design`, and screen review by `design-reviewer`. |
+| `/start` or `/backlog` is not available | Check the version and status of workflow in `claude plugin list`. If it is old or "failed to load", run the two commands under "Updating" below. The marketplace is not refetched on its own. |
+| An old plugin (`frontend`, `server`, `supabase`, `architecture`, `design` `@j-dev-kit`) cannot be found | All were merged into `workflow` or removed. Remove them from `enabledPlugins` in the project's `.claude/settings.json`. |
 | The verify command runs when Claude stops | That is the verify hook. It runs only when the item's Definition of Done is checked and the code changed since the last pass. Without a `verify command:` line in CLAUDE.md it does not run. |
 | No stack checks run | That stack is missing from `stack:` in CLAUDE.md (`stack: 없음`, none), or the code has no framework. |
 
@@ -162,7 +161,7 @@ Then open a new session. If a plugin's `version` is unchanged, the update is not
 
 ```
 plugins/workflow/skills/backlog/    SKILL.md + references/survey.md + scripts/next-number.sh
-plugins/workflow/skills/start/      SKILL.md (asking criteria, index) + references/procedure.md, settings.md, worker.md + playbooks/ (8) + scripts/make-worktree.sh, pick-port.sh, base-tests.sh
+plugins/workflow/skills/start/      SKILL.md (asking criteria, index) + references/procedure.md, settings.md, worker.md + playbooks/ (8) + scripts/make-worktree.sh, branch-state.sh, pick-port.sh, base-tests.sh
 plugins/workflow/skills/<skill>/    the 16 skills the index points to (architect, how, why, deslop and more). You can also invoke them directly (`/architect`)
 plugins/workflow/skills/principle-*/  the 24 principles
 plugins/workflow/THIRD_PARTY_NOTICES.md  copyright notices for the imported texts (pstack, cursor-team-kit)
@@ -170,17 +169,16 @@ plugins/workflow/skills/kit-setup/, kit-help/   setup and help
 plugins/workflow/skills/frontend-{start,end}-check/ (scripts/dev-server.sh, diff-check.sh), ui-design/   frontend checks and mockups
 plugins/workflow/skills/server-{start,end}-check/ (scripts/config-check.sh)   server and Supabase checks
 plugins/workflow/agents/            frontend-reviewer.md, design-reviewer.md, frontend-evaluator.md, api-reviewer.md, supabase-reviewer.md, survey-collector.md, survey-judge.md, comment-sicko.md
-plugins/workflow/hooks/             hooks.json, verify-on-stop.sh (Stop hook)
-plugins/workflow/evals/             eval cases (including the frontend and server reviewer cases)
-i18n/en/                            English translations (Claude does not read them)
+plugins/workflow/hooks/             hooks.json, verify-on-stop.sh (Stop hook), log-read.sh (usage log)
+plugins/workflow/evals/             11 eval cases and their README
 scripts/check-repo-rules.sh         repository rule check
 scripts/test-*.sh                   scenario tests for the check script, the verify hook and the plugin scripts
 ```
 
-- The source is Korean (`plugins/`); translations live in `i18n/en/`. Update the translation when you change the source.
+- The plugin text is Korean only. When you change `README.md`, update `README.en.md` to match.
 - To add a stack, add `<stack>-start-check` and `<stack>-end-check` skills under `plugins/workflow/skills/`. `start` also finds and calls skills that another plugin provides under the same naming rule.
 - Bump `version` in the changed plugin's `plugin.json`, run the verify command (`claude plugin validate . && bash scripts/check-repo-rules.sh`), then push.
-- The check script fails when: a translation is missing or only the source changed; a plugin's description differs between `plugin.json` and `marketplace.json`; a plugin is missing from the table in either README; a changed plugin kept or lowered its `version`; the `port_open` bodies in `pick-port.sh` and `dev-server.sh` differ; or a script changed since `main` has no paired test `scripts/test-<name>.sh` or that test fails. A test that runs past `CHECK_TESTS_TIMEOUT` seconds (default 540) is stopped and fails.
+- The check script fails when: a `SKILL.md` is over 20,000 bytes or the `start` procedure file is over its set limit; some text points to a skill or command that does not exist; a plugin's description differs between `plugin.json` and `marketplace.json`; a plugin is missing from the table in either README; a changed plugin kept or lowered its `version`; the `port_open` bodies in `pick-port.sh` and `dev-server.sh` differ; or a script changed since `main` has no paired test `scripts/test-<name>.sh` or that test fails. A test that runs past `CHECK_TESTS_TIMEOUT` seconds (default 540) is stopped and fails.
 
 </details>
 

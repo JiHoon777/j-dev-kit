@@ -20,7 +20,7 @@ comment-sicko 의 새 눈을 따른다.
 
 ## 단계
 
-1. `Agent` 도구로 `workflow:comment-sicko` 에이전트를 띄운다. 띄우기 전에 지금 상태의 스냅숏을 잡아 둔다(`git stash create`가 찍는 해시. 커밋하지 않은 변경이 없으면 `HEAD`). 스냅숏은 추적되지 않은 파일을 담지 않는다. 범위 안에 그런 파일(`git ls-files --others --exclude-standard -- <범위>`)이 있으면 범위에서 빼고 그렇다고 알린다. 지시문의 첫 줄은 `먼저 <start 스킬 폴더의 절대 경로>/references/worker.md 를 읽는다.`이다. 범위와 `why` 스킬 본문의 절대 경로를 넘긴다. `start` 스킬과 `why` 스킬은 이 스킬 폴더의 `../start`, `../why`에 있다. 모델은 `start` 스킬의 `references/settings.md`의 `review` 역할을 따른다. 그 에이전트의 규칙을 지시문에 다시 적지 않는다.
+1. `Agent` 도구로 `workflow:comment-sicko` 에이전트를 띄운다. 띄우기 전에 지금 상태의 스냅숏을 잡아 둔다(`git stash create`가 찍는 해시. 커밋하지 않은 변경이 없으면 `HEAD`). 스냅숏은 추적되지 않은 파일을 담지 않는다. 범위 안에 그런 파일(`git ls-files --others --exclude-standard -- <범위>`)이 있으면 범위에서 빼고 그렇다고 알린다. 지시문의 첫 줄은 `먼저 <start 스킬 폴더의 절대 경로>/references/worker.md 를 읽는다.`이다. 범위와 `why` 스킬 본문의 절대 경로를 넘긴다. `start` 스킬과 `why` 스킬은 이 스킬 폴더의 `../start`, `../why`에 있다. 모델은 `start` 스킬의 `references/settings.md`의 `judgment` 역할을 따른다. 그 에이전트의 규칙을 지시문에 다시 적지 않는다.
 2. 보고와 diff 를 살핀다. 다음은 받아들이지 않는다: 애플리케이션 코드를 고친 것, 범위를 벗어난 것, 예외로 보호되는 주석을 지운 것, 이유를 틀리게 적은 `MUST KILL`, 일부러 남긴 코드를 잘못으로 본 지적.
    - 우리 코드의 뜻밖의 동작을 짚은 모양 바꾸기 지적은 그대로 처리할 일이다. 그 주석을 되살리지 않는다.
    - 남기기는 우리가 바꿀 수 없는 것에 관한 주석이라는 증거가 있을 때만 살아남는다.
