@@ -29,7 +29,8 @@ repo "$tmp/a"
 cp "$tmp/a/.git/info/exclude" "$tmp/a-exclude"
 run "$tmp/a" 001-x
 check "원격 없음 끝 값 0" [ "$rc" = 0 ]
-check "첫 줄이 워크트리 경로" [ "$(head -n1 <<< "$out")" = "$(cd "$tmp/a/.claude/worktrees/001-x" 2> /dev/null && pwd -P)" ]
+# 경로는 표기가 아니라 같은 폴더인지(-ef) 본다. Windows 의 git 은 C:/… 로, 셸은 /tmp/… 로 쓴다
+check "첫 줄이 워크트리 경로" [ "$(head -n1 <<< "$out")" -ef "$tmp/a/.claude/worktrees/001-x" ]
 check "브랜치 w/001-x" [ "$(git -C "$tmp/a/.claude/worktrees/001-x" branch --show-current)" = w/001-x ]
 check "exclude 를 건드리지 않음" cmp -s "$tmp/a/.git/info/exclude" "$tmp/a-exclude"
 
@@ -87,7 +88,7 @@ git -C "$tmp/d-other" commit -q --allow-empty -m newer && git -C "$tmp/d-other" 
 mkdir -p "$tmp/d/sub"
 out=$(cd "$tmp/d/sub" && bash "$script" main); rc=$?
 check "이름 없이 끝 값 0" [ "$rc" = 0 ]
-check "이름 없이 첫 줄이 기준 폴더" [ "$(head -n1 <<< "$out")" = "$(cd "$tmp/d" && pwd -P)" ]
+check "이름 없이 첫 줄이 기준 폴더" [ "$(head -n1 <<< "$out")" -ef "$tmp/d" ]
 check "이름 없이 pull 했다" [ "$(git -C "$tmp/d" rev-parse main)" = "$(git -C "$tmp/d-other" rev-parse HEAD)" ]
 check "이름 없이 워크트리는 따지 않는다" [ ! -e "$tmp/d/.claude" ]
 
