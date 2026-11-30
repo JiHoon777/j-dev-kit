@@ -54,15 +54,15 @@ updated_date: 2026-12-01
 <!-- AC:BEGIN -->
 
 - [ ] #1 `안쪽.md` 1-1~1-10, 1-17 의 규칙마다 메인 세션이 싣는 글(SKILL.md, procedure.md, settings.md)에 한 번만 나온다. 규칙별 `grep -n` 출력이 Implementation Notes 에 있다. worker.md 는 하위 에이전트에 닿는 길이라 셈에서 뺀다
-- [ ] #2 worker.md 의 멈춤 목록과 SKILL.md 묻는 기준 1 이 같은 일을 담는다. 절차 5단계 "맡길 때"에 그 목록을 다시 적지 않는다
-- [ ] #3 worker.md 의 PR 제목·본문 줄과 settings.md 의 옛 역할 키 줄이 없다
-- [ ] #4 "하위 세션을 띄우지 않는다", "플랜 모드에 들어가지 않는다", `auto`/`inherit` 풀이, SKILL.md 의 "절차를 끝까지 읽는다"가 남아 있다
-- [ ] #5 네 파일의 바이트 합을 전·후로 잰 값이 Implementation Notes 에 있고, 합이 줄었다. `PROCEDURE_MAX_BYTES`가 줄어든 절차 크기로 내려가 있다
-- [ ] #6 CLAUDE.md `## eval`대로 `/start` 사례만 전·후로 돌렸고, 012 판정 규칙으로 나빠지지 않았다
-- [ ] #7 perl 이 없는 것처럼 돌리면 `check-repo-rules.sh`가 0 이 아닌 값으로 끝나고 이유를 한 줄 찍는다. 이 시나리오가 `scripts/test-check-repo-rules.sh`에 있고 통과한다
+- [x] #2 worker.md 의 멈춤 목록과 SKILL.md 묻는 기준 1 이 같은 일을 담는다. 절차 5단계 "맡길 때"에 그 목록을 다시 적지 않는다
+- [x] #3 worker.md 의 PR 제목·본문 줄과 settings.md 의 옛 역할 키 줄이 없다
+- [x] #4 "하위 세션을 띄우지 않는다", "플랜 모드에 들어가지 않는다", `auto`/`inherit` 풀이, SKILL.md 의 "절차를 끝까지 읽는다"가 남아 있다
+- [x] #5 네 파일의 바이트 합을 전·후로 잰 값이 Implementation Notes 에 있고, 합이 줄었다. `PROCEDURE_MAX_BYTES`가 줄어든 절차 크기로 내려가 있다
+- [x] #6 CLAUDE.md `## eval`대로 `/start` 사례만 전·후로 돌렸고, 012 판정 규칙으로 나빠지지 않았다
+- [x] #7 perl 이 없는 것처럼 돌리면 `check-repo-rules.sh`가 0 이 아닌 값으로 끝나고 이유를 한 줄 찍는다. 이 시나리오가 `scripts/test-check-repo-rules.sh`에 있고 통과한다
 - [ ] #8 `bash scripts/test-make-worktree.sh`가 이 기계(Windows, Git Bash)에서 끝 값 0 으로 끝난다. `make-worktree.sh`가 찍는 첫 줄의 경로 형식은 그대로다
-- [ ] #9 0.21.0 실제 세션에서 사용 기록 훅이 끝난 뒤 `log-read.sh` 프로세스가 남는지 확인했다. 그 방법과 결과가 Implementation Notes 에 있다. 남으면 고쳤다
-- [ ] #10 019 에 "기록을 다 쓴 뒤 사용 기록 훅을 남길지 지울지와 이유가 적혀 있다"는 AC 가 있다
+- [x] #9 0.21.0 실제 세션에서 사용 기록 훅이 끝난 뒤 `log-read.sh` 프로세스가 남는지 확인했다. 그 방법과 결과가 Implementation Notes 에 있다. 남으면 고쳤다
+- [x] #10 019 에 "기록을 다 쓴 뒤 사용 기록 훅을 남길지 지울지와 이유가 적혀 있다"는 AC 가 있다
 
 <!-- AC:END -->
 
@@ -70,8 +70,8 @@ updated_date: 2026-12-01
 
 <!-- DOD:BEGIN -->
 
-- [ ] #1 `claude plugin validate . && bash scripts/check-repo-rules.sh` 통과
-- [ ] #2 `plugin.json` `version`을 올렸다
+- [x] #1 `claude plugin validate . && bash scripts/check-repo-rules.sh` 통과
+- [x] #2 `plugin.json` `version`을 올렸다
 
 <!-- DOD:END -->
 
@@ -198,12 +198,28 @@ references/settings.md:28:mechanical
 - #7: 고치기 전 `bash scripts/test-check-repo-rules.sh` → "틀림: perl 없음 → 실패 (종료 0, 기대 1 …) / perl: command not found / 저장소 규칙 검사 통과", 58 개 중 57 개(커밋 5e03fbf). 고친 뒤 58 개 중 58 개. 항목의 재현(`perl`을 127 로 끝나는 함수로 덮고 `export -f`)으로도 "perl 을 돌리지 못해 글 속 /<이름> 검사를 하지 못했다. perl 을 PATH 에 둔다."와 끝 값 1.
 - #8: 이 맥에서는 그대로 통과한다. 같은 종류의 실패를 만들려고 git 을 감싸 `worktree list` 경로를 같은 폴더의 다른 표기(`/private/var/…` → `/var/…`)로 바꿨다. 고치기 전: "실패: 첫 줄이 워크트리 경로", "실패: 이름 없이 첫 줄이 기준 폴더", 끝 값 1(항목이 Windows 에서 본 두 시나리오와 같다). 고친 뒤: 감싼 git 과 그대로 모두 끝 값 0. `make-worktree.sh`는 바꾸지 않았다(`git diff main...HEAD -- plugins/workflow/skills/start/scripts/` 비어 있음). Windows Git Bash 에서는 돌리지 못했다.
 - #9: 이 세션이 0.21.0 실제 세션이다(플러그인 루트 `~/.claude/plugins/cache/j-dev-kit/workflow/0.21.0`). 방법: 플러그인 `skills/` 파일을 Read 도구로 읽어 훅을 일으키고, 사용 기록에 줄이 생긴 것을 본 뒤 `ps -axo pid,ppid,etime,command | grep '[l]og-read'`. 결과: 06:39:53 절차 전체(38,505 B, 남은 입력을 비우는 길) 읽기 뒤 몇 분 지나 본 `ps`에 없음. 06:54:32 기록 줄이 생기고 06:54:33 `ps`에 없음. 같은 기계의 다른 저장소 세션(todak) 훅 셋도 남지 않았다. 고칠 것 없음.
+- #6: `start-plan-real`(`--tag real-plan`)만 돌렸다. CLAUDE.md `## eval`대로 `--ablation none --runs 3 --max-cost-usd 40`, `--model opus --judge-model sonnet`, Claude Code 2.1.319. 바꾸기 전 사본 0.692 / 0.615 / 0.846(평균 0.718 ± 0.118), 바꾼 뒤 사본 0.846 / 0.846 / 0.692(0.795 ± 0.089). 실행 오류 없음, `partial` 없음. 차이 0.077 이 두 표준오차 합(0.068 + 0.051 = 0.119)보다 작아 012 규칙으로 "같음"이다. 나빠지지 않았다. 비용(API 환산) $5.46 + $5.75. 다른 사례는 `start`를 재지 않아 돌리지 않았다(`create-many`·`survey-outside`는 `backlog`, `real-*`는 리뷰어 에이전트). 원시 결과는 `.claude/.local/run-020/`.
 - #10: 019 AC #6 "기록을 다 쓴 뒤 사용 기록 훅(`hooks/log-read.sh`)을 남길지 지울지와 이유가 적혀 있다"(커밋 14dccf5).
+
+### AC 판정
+
+- #2 통과 — 실행으로 확인 — 위 `grep` 출력. 두 목록이 같은 다섯 일이고 절차에는 그 목록이 없다
+- #3 통과 — 실행으로 확인 — `grep` 출력 없음
+- #4 통과 — 실행으로 확인 — `grep -nF` 다섯 줄
+- #5 통과 — 실행으로 확인 — `wc -c` 62,053 → 58,453 B, `PROCEDURE_MAX_BYTES=37086`
+- #6 통과 — 실행으로 확인 — eval 0.718 ± 0.118 → 0.795 ± 0.089, 012 규칙으로 같음
+- #7 통과 — 테스트로 확인 — `test-check-repo-rules.sh` 58/58, 고치기 전 57/58
+- #9 통과 — 실행으로 확인 — `ps`에 `log-read.sh` 없음, 기록 줄 06:39:53·06:54:32
+- #10 통과 — 실행으로 확인 — 019 AC #6
+- DoD #1 통과 — 실행으로 확인 — `claude plugin validate . && bash scripts/check-repo-rules.sh` 끝 값 0
+- DoD #2 통과 — 실행으로 확인 — `plugin.json` 0.21.0 → 0.21.1
+- #1, #8 은 9단계 판정에 맡긴다. #8 은 Windows 에서 돌리지 못했다
 
 ### 마무리 점검
 
 - deslop: `check-repo-rules.sh`의 루프 안 빈 줄 가드를 뺐다. 빈 perl 결과를 찍지 않게 해 빈 줄이 생기지 않는다(커밋 621c6d7). 동작은 같다(시나리오 58 개 통과).
 - no-comments: comment-sicko 가 이 브랜치가 더한 주석 4개 중 3개를 지웠다(검사 머리말의 perl 줄, 가짜 perl 설명, `# 020 에서 더한 것` 배너). 모두 받아들였다. 코드와 이름만으로 뜻이 보인다. `test-make-worktree.sh`의 `-ef` 이유(Windows 의 git 은 `C:/…`로 쓴다)는 바꿀 수 없는 바깥 동작이라 남겼다. 되돌리거나 다시 돌린 것은 없다. 시나리오 58 개 통과.
+- 기준 소스에 대고 돌린 테스트(`base-tests.sh main 'bash {}'`): `기준에서 실패: scripts/test-check-repo-rules.sh`(perl 시나리오가 고친 것을 증명한다), `기준에서도 통과: scripts/test-make-worktree.sh`. 뒤의 것은 고친 것이 테스트 자체이고 `make-worktree.sh`는 그대로라 기준 소스에서도 통과한다. 고치기 전 테스트가 다른 표기에서 틀리는 것은 감싼 git 재현(#8 줄)으로 보였다. 규칙대로 🟡 "고친 것을 증명하지 못함"으로 지적 목록에 넣는다.
 
 ## Final Summary
 
