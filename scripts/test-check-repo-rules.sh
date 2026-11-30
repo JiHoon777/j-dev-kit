@@ -12,7 +12,6 @@ export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=core.autocrlf GIT_CONFIG_VALUE_0=fals
 export CHECK_TESTS_TIMEOUT=3 # 가짜 짝 테스트는 바로 끝난다. 시간 초과 시나리오만 이것에 걸린다
 # sed -i 는 GNU 와 BSD(macOS)가 다르다. 백업 접미사를 붙이면 둘 다 받으니, 그렇게 돌리고 백업을 지운다. 파일은 마지막 인자 하나다.
 sed() { if [ "$1" = -i ]; then shift; command sed -i.bak "$@" && rm -f "${!#}.bak"; else command sed "$@"; fi; }
-# perl 이 없는 기계: PATH 앞에 두면 perl 이 셸이 못 찾은 명령처럼 127 로 끝난다
 mkdir "$tmp/no-perl" && printf '#!/bin/sh\necho "perl: command not found" >&2\nexit 127\n' > "$tmp/no-perl/perl" && chmod +x "$tmp/no-perl/perl"
 
 # 가짜 저장소: alpha·beta 는 marketplace 와 README 에 있고, gamma 는 없다.
@@ -248,7 +247,6 @@ scenario "굵게 쓴 지운 명령 → 실패"              1 s_cmd_bold        
 scenario "문장 끝 마침표가 붙은 지운 명령 → 실패" 1 s_cmd_sentence_end "없는 명령: README.md:5 /task"
 scenario "있는 명령 뒤에 이어 쓴 지운 명령 → 실패" 1 s_cmd_adjacent    "없는 명령: README.md:5 /lead"
 scenario "닫는 태그·경로·URL·있는 스킬 → 통과"   0 s_not_cmds          "!없는"
-# 020 에서 더한 것
 PATH="$tmp/no-perl:$PATH" scenario "perl 없음 → 실패" 1 s_none          "perl 을 돌리지 못해"
 
 echo "$total 개 중 $pass 개 맞음"

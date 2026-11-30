@@ -131,10 +131,79 @@ updated_date: 2026-12-01
 - 플레이북은 A 에 `refactoring.md`, B 의 스크립트 둘에 `bug-fix.md` — 두 갈래지만 작아 `figure-it-out`까지 갈 일이 아니다 — 낮음
 - eval 은 판마다 `--ablation none --runs 3 -j 2`로 돌린다 — 2026-12-01 공식 문서(plugin-evals, cli-reference)를 다시 확인했다. 두 판을 한 번에 견주거나 결과를 재사용하는 옵션은 없다. `-j`는 시간만 줄이고 비용은 같다 — 동시 실행이 사용량 한도에 걸리면 그 실행은 0점이라 다시 돌린다, 낮음
 - worker.md 멈춤 목록은 기준 1 의 목록을 그대로 옮긴다. 옛 목록의 "공유 브랜치로의 강제 푸시"와 "실행 밖의 사람에게 가는 메시지"는 머리말 "되돌릴 수 없거나 밖으로 나가는 일"에 든다 — AC #2 가 "같은 일"을 요구한다 — 하위 에이전트가 밖으로 가는 메시지를 낱낱이 적힌 경우만큼 조심하지 않을 수 있다, 낮음
-- deslop 의 "커밋마다 하지 않는다"는 6단계 하나만 남긴다 — deslop 은 모델 호출이 꺼져 있어 6단계가 부를 때만 읽힌다 — 낮음
+- deslop·no-comments 는 6단계 1 의 지시 하나만 남기고, "커밋마다 하지 않는다"는 따로 두지 않는다 — deslop 은 모델 호출이 꺼져 있어 6단계가 부를 때만 읽힌다(SKILL.md 색인 첫 문단의 경로 규칙으로 찾는다) — 5단계에서 커밋마다 정리할 수 있다, 낮음
+- SKILL.md 4절에서 "설정 파일은 `/kit-setup`이 쓴다. 없으면 그 파일의 기본값을 쓴다"도 뺐다 — settings.md 3·10줄과 같은 말이고 1-17 과 같은 문단이다(`principle-laziness-protocol`) — 없음
+- 맡길 때 지시문의 "파일 안의 `${CLAUDE_SKILL_DIR}`는 그 폴더다"를 뺐다 — 맡은 에이전트가 읽는 두 절(`### 일하는 방식`, `### 원칙`)에 그 변수가 더는 없다. 원칙 절 첫 줄(경로)을 지워서다 — 없음
+- 1-10 의 경로는 SKILL.md 색인 첫 문단에 두고, 맡길 때 지시문(procedure.md 5단계)에도 남긴다 — 맡은 에이전트는 SKILL.md 의 두 절만 읽어 색인 첫 문단을 보지 못한다. worker.md 처럼 하위 에이전트에 가는 글이다 — 판정이 중복으로 볼 수 있다, 낮음
+- 범위 밖으로 본 중복은 고치지 않았다: 플레이북 고르기(SKILL.md 플레이북 절 첫 문단과 procedure.md 3단계 3), 머지 방식 설정(SKILL.md 2절, settings.md 머지 절, procedure.md 10단계) — AC #1 이 1-1~1-10, 1-17 로 정했다 — 없음
 - perl 은 `command -v`가 아니라 실행의 끝 값으로 본다 — 없는 것과 고장 난 것을 함께 잡는다 — 없음
 - 경로 비교는 `[ a -ef b ]`(같은 파일)로 한다 — 표기가 달라도 같은 폴더면 참이고 `make-worktree.sh` 출력은 그대로다. Git Bash 에서도 `-ef`가 맞게 도는지는 추론이다 — Windows 에서 다시 실패할 수 있다, 중간
 - version 은 0.21.1 — 동작을 바꾸지 않는 정리와 검사 고장 고침이다 — 없음
+
+### 규칙별 grep (AC #1)
+
+세 파일(`SKILL.md`, `references/procedure.md`, `references/settings.md`)에 `grep -noF <문구>`를 돌렸다(`plugins/workflow/skills/start/`에서). 한 줄에 두 번 맞으면 두 번 찍힌다.
+
+```text
+== 1-1 "worker.md 를 읽는다"
+references/procedure.md:11:worker.md 를 읽는다
+== 1-2 "닿는 길은 이것뿐"
+references/procedure.md:121:닿는 길은 이것뿐
+== 1-3 "stack:"
+references/procedure.md:67:stack:
+references/procedure.md:67:stack:
+references/procedure.md:138:stack:
+== 1-4 "검증 스킬: 안 씀"
+references/procedure.md:86:검증 스킬: 안 씀
+== 1-5 "no-comments"
+references/procedure.md:125:no-comments
+references/procedure.md:125:no-comments
+== 1-5 "커밋마다"
+== 1-6 "버전을 고정"
+SKILL.md:53:버전을 고정
+== 1-6 "설치는 묻지 않는다"
+SKILL.md:52:설치는 묻지 않는다
+== 1-7 "돌려 보면 정해지는"
+SKILL.md:51:돌려 보면 정해지는
+== 1-8 "never-block-on-the-human"
+SKILL.md:49:never-block-on-the-human
+SKILL.md:155:never-block-on-the-human
+== 1-8 "묻는 곳은"
+== 1-9 "CLAUDE.md 의 규칙이"
+SKILL.md:35:CLAUDE.md 의 규칙이
+== 1-9 "PR·푸시 규칙"
+== 1-10 "/<이름>/SKILL.md"
+SKILL.md:90:/<이름>/SKILL.md
+references/procedure.md:121:/<이름>/SKILL.md
+== 1-17 "judgment"
+references/settings.md:17:judgment
+references/settings.md:27:judgment
+== 1-17 "mechanical"
+references/settings.md:18:mechanical
+references/settings.md:28:mechanical
+```
+
+두 번 이상 나온 것:
+- 1-3: procedure.md:138 은 7단계의 "2단계와 같은 `stack:` 규칙으로"라는 가리킴이다. 규칙을 다시 적지 않는다.
+- 1-8: SKILL.md:155 는 원칙 색인 줄이다(원칙 이름). 묻는 기준이 그 원칙이라는 설명은 49줄 하나다.
+- 1-10: procedure.md:121 은 맡은 에이전트에 넘기는 지시문 안이다(`### 정한 것`의 1-10 줄).
+- 1-17: settings.md 의 기본값 JSON(17·18)과 역할 표(27·28)는 한 정의다. 절차와 SKILL.md 에는 역할 이름이 없다.
+
+### 재현과 확인 (AC #2·#3·#4·#5·#7·#8·#9·#10)
+
+- #2: `grep -n '되돌릴 수 없거나 밖으로' SKILL.md references/worker.md` → SKILL.md:43 "머지, 기준 브랜치·배포 브랜치로 푸시, 삭제, 원격 DB, 배포", worker.md:11 "(머지, 기준 브랜치·배포 브랜치로 푸시, 삭제, 원격 DB, 배포)". `grep -nF '원격 DB' references/procedure.md` → 출력 없음.
+- #3: `grep -nE 'PR 제목|PR 본문|PR 을 연다면|옛 역할 키' references/worker.md references/settings.md` → 출력 없음.
+- #4: `grep -nF` → SKILL.md:14 "끝까지 읽고 그대로 따른다", SKILL.md:18 "하위 세션을 띄우지 않는다", procedure.md:75 "플랜 모드에 들어가지 않는다", settings.md:41 `inherit`, :42 `auto`.
+- #5: `wc -c` 전 62,053 B(17,114 + 38,505 + 4,615 + 1,819), 뒤 58,453 B(15,598 + 37,086 + 4,403 + 1,366). 3,600 B 줄었다. `scripts/check-repo-rules.sh`의 `PROCEDURE_MAX_BYTES=37086`.
+- #7: 고치기 전 `bash scripts/test-check-repo-rules.sh` → "틀림: perl 없음 → 실패 (종료 0, 기대 1 …) / perl: command not found / 저장소 규칙 검사 통과", 58 개 중 57 개(커밋 5e03fbf). 고친 뒤 58 개 중 58 개. 항목의 재현(`perl`을 127 로 끝나는 함수로 덮고 `export -f`)으로도 "perl 을 돌리지 못해 글 속 /<이름> 검사를 하지 못했다. perl 을 PATH 에 둔다."와 끝 값 1.
+- #8: 이 맥에서는 그대로 통과한다. 같은 종류의 실패를 만들려고 git 을 감싸 `worktree list` 경로를 같은 폴더의 다른 표기(`/private/var/…` → `/var/…`)로 바꿨다. 고치기 전: "실패: 첫 줄이 워크트리 경로", "실패: 이름 없이 첫 줄이 기준 폴더", 끝 값 1(항목이 Windows 에서 본 두 시나리오와 같다). 고친 뒤: 감싼 git 과 그대로 모두 끝 값 0. `make-worktree.sh`는 바꾸지 않았다(`git diff main...HEAD -- plugins/workflow/skills/start/scripts/` 비어 있음). Windows Git Bash 에서는 돌리지 못했다.
+- #9: 이 세션이 0.21.0 실제 세션이다(플러그인 루트 `~/.claude/plugins/cache/j-dev-kit/workflow/0.21.0`). 방법: 플러그인 `skills/` 파일을 Read 도구로 읽어 훅을 일으키고, 사용 기록에 줄이 생긴 것을 본 뒤 `ps -axo pid,ppid,etime,command | grep '[l]og-read'`. 결과: 06:39:53 절차 전체(38,505 B, 남은 입력을 비우는 길) 읽기 뒤 몇 분 지나 본 `ps`에 없음. 06:54:32 기록 줄이 생기고 06:54:33 `ps`에 없음. 같은 기계의 다른 저장소 세션(todak) 훅 셋도 남지 않았다. 고칠 것 없음.
+- #10: 019 AC #6 "기록을 다 쓴 뒤 사용 기록 훅(`hooks/log-read.sh`)을 남길지 지울지와 이유가 적혀 있다"(커밋 14dccf5).
+
+### 마무리 점검
+
+- deslop: `check-repo-rules.sh`의 루프 안 빈 줄 가드를 뺐다. 빈 perl 결과를 찍지 않게 해 빈 줄이 생기지 않는다(커밋 621c6d7). 동작은 같다(시나리오 58 개 통과).
+- no-comments: comment-sicko 가 이 브랜치가 더한 주석 4개 중 3개를 지웠다(검사 머리말의 perl 줄, 가짜 perl 설명, `# 020 에서 더한 것` 배너). 모두 받아들였다. 코드와 이름만으로 뜻이 보인다. `test-make-worktree.sh`의 `-ef` 이유(Windows 의 git 은 `C:/…`로 쓴다)는 바꿀 수 없는 바깥 동작이라 남겼다. 되돌리거나 다시 돌린 것은 없다. 시나리오 58 개 통과.
 
 ## Final Summary
 
