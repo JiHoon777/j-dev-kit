@@ -1,4 +1,3 @@
 .claude/.local/
-docs/backlog/_proposals.md
 plugins/*/evals/results/
 plugins/*/evals/*.local
