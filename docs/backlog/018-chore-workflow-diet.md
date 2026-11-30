@@ -1,7 +1,7 @@
 ---
 id: '018'
 title: 'workflow 다이어트: 겹친 단계·번역본·eval 을 덜고, 무엇이 읽히는지 잰다'
-status: To Do
+status: In Progress
 labels: [chore]
 priority: high
 dependencies: []
@@ -64,11 +64,61 @@ updated_date: 2026-11-30
 
 ## Implementation Plan
 
-만들 때는 비워 둔다. `/start`가 계획을 적는다.
+**무엇을 하나:** 번역본·낡은 파일·쓰지 않는 eval 을 지우고, `/start`·`/backlog`의 겹친 단계와 글을 줄이고, 무엇이 읽히는지 재는 훅과 되돌아가지 않게 막는 검사를 더한다. 원칙·플레이북·가져온 스킬은 건드리지 않는다.
+
+**플레이북:** 맞는 것이 없고 여러 갈래라 `figure-it-out`. 끝 조건은 AC #1~#15 와 DoD. 단위 약 12개. 엄밀함은 높은 쪽(다섯 프로젝트가 쓰는 절차를 바꾼다): 단위마다 스크립트 테스트와 검증 명령, 끝에 eval 전후 비교와 리뷰.
+
+**도구와 단계:** 이 분야(Claude Code 플러그인 작성)의 도구는 `claude plugin validate`, `claude plugin eval`(무플러그인 기준선 `--ablation with-without`), bash 스크립트와 그 시나리오 테스트(`scripts/test-*.sh`), `scripts/check-repo-rules.sh`. 설치할 것은 없다.
+
+**순서와 바꿀 파일**
+
+1. 검증 수단 먼저: 바꾸기 전 플러그인 사본(`.claude/.local/evals/018/before/`)으로 남길 eval 11개를 `--ablation with-without --runs 5`로 돌린다(AC #14 의 "전"과 "기준선").
+2. 지우기(AC #1·#2·#3): `i18n/`, `docs/backlog/_proposals.md`, eval 16개 사례. eval 안내 README 셋을 하나로 합친다. CLAUDE.md 의 번역본 규칙을 README 두 개 규칙으로 바꾼다.
+3. 스크립트·훅·검사(AC #1·#11·#12·#13, 하위 에이전트에 맡김):
+   - `scripts/check-repo-rules.sh`와 테스트: 번역본 검사를 빼고, SKILL.md 20,000 B·절차 파일 상한·없는 스킬·명령 이름 검사를 더한다.
+   - `plugins/workflow/skills/start/scripts/branch-state.sh`와 테스트: 1단계의 브랜치 상태를 한 단어로 찍는다.
+   - `plugins/workflow/hooks/log-read.sh`, `hooks.json`과 테스트: 플러그인 스킬 파일 Read 와 `workflow:` 스킬 호출을 `~/.claude/workflow-usage.tsv`에 한 줄씩 남긴다.
+4. 절차·스킬·설정(AC #4~#10, 직접):
+   - `start/references/procedure.md`: 1단계 상태표를 스크립트 결과로, 2·7단계 스택 점검을 `stack:` 줄로, 5단계의 커밋마다 deslop 을 빼고, 6단계 AC 판정 에이전트를 9단계 판정에 합치고 강도 값을 붙이고, 10단계에 읽기만 한 통과 개수, 이어 가기 규칙, `--here` 빼기, 역할 이름.
+   - `start/SKILL.md`: 색인의 deslop·unslop·스택 점검 줄, 모델 절.
+   - `start/references/settings.md`, `kit-setup`: 역할 둘(`judgment`, `mechanical`).
+   - `backlog/SKILL.md`, `backlog/references/survey.md`: 하위 세션과 `--here`를 빼고 역할 이름.
+   - `no-comments`, `frontend-evaluator`: 역할 이름과 강도 값.
+   - `kit-help`: 스킬 표를 빼고 README 와 색인을 읽어 답한다.
+   - `plugin.json`, `marketplace.json`, README 두 개: 설명 500자 이하, 바뀐 동작.
+   - `.claude/workflow.json`: 새 형식.
+5. 마무리: 바꾼 뒤 사본으로 같은 eval 을 다시 돌려 비교(AC #14), 절차 파일 상한을 마친 크기로 고정, 검증 명령, 판정, 리뷰.
+
+**성공 기준(AC 마다 확인 방법)**
+
+- #1·#2·#3: `git ls-files i18n docs/backlog/_proposals.md`가 비어 있음, `git grep -n i18n -- . ':!docs'`가 비어 있음, `ls plugins/workflow/evals`.
+- #4~#10, #15: 해당 파일의 grep 과 판정 에이전트.
+- #11·#12·#13: 시나리오 테스트 출력, `bash scripts/check-repo-rules.sh`.
+- #14: eval JSON 요약(평균 ± 표준편차)과 012 판정 규칙.
+- 스택 점검의 "플랜에 넣을 것": 없음(`stack: 없음`).
 
 ## Implementation Notes
 
-작업하며 알게 된 것, 계획에서 바뀐 것.
+### Baseline
+
+- `claude plugin validate . && bash scripts/check-repo-rules.sh`: 통과(2026-11-30, main 57b21e7).
+- 스택 점검: `workflow:frontend-start-check`, `workflow:server-start-check` 모두 해당 없음(CLAUDE.md `stack: 없음`).
+
+### 사용자가 정한 것
+
+- 번역본 `i18n/`은 모두 지우고 `README.en.md`는 남긴다(2026-11-30).
+- `/backlog`도 하위 세션을 쓰지 않는다(2026-11-30, "우리 하위세션 안 쓰기로 하지 않았나?").
+- eval 은 정말 필요한 것만 남긴다. 원칙·플레이북·가져온 스킬은 측정 뒤 따로 정한다. 한 항목으로 한다.
+
+### 정한 것
+
+- 플레이북은 `figure-it-out` — 맞는 플레이북이 없고 갈래가 여럿이다(`figure-it-out` 스킬) — 단계를 잘못 나누면 다시 짠다, 낮음
+- eval 전후 실행은 착수 전에 묻지 않는다 — AC #14 를 사용자가 승인했고 백그라운드라 다른 일을 막지 않는다(`principle-never-block-on-the-human`) — 몇 시간 걸린다, 낮음
+- 검증 스킬(`create-verification-skill`)은 묻지 않는다 — 이 저장소에는 몰아 볼 앱이 없고 실행 확인 수단은 `claude plugin eval`과 스크립트 테스트다 — 없음
+- 모델 역할 키는 `judgment`(구현·리뷰·판정, opus·xhigh)와 `mechanical`(기계적 수정·탐색, opus·high). 옛 키는 읽지 않는다 — 옛 기본값이 이 둘과 같아 결과가 같다(`principle-laziness-protocol`) — 옛 키에 다른 모델을 적어 둔 사용자는 `/kit-setup`을 다시 돌려야 한다, 낮음
+- 사용 기록은 `~/.claude/workflow-usage.tsv`에 둔다 — 저장소에 커밋되지 않고, 여러 프로젝트를 한 파일로 모아 다이어트 판단에 쓸 수 있다 — 위치를 바꾸면 환경 변수 하나, 낮음
+- 브랜치 상태 판정 스크립트는 `branch-state.sh <기준> <이름>`이 한 단어를 찍게 한다 — 상태표를 테스트로 고정한다(`principle-build-the-lever`) — 빠진 상태는 "other"로 떨어져 묻게 되니 지금보다 나빠지지 않는다
+- eval 을 PowerShell 에서 돌릴 때 `C:\Program Files\Git\bin`을 PATH 앞에 둔다 — 첫 실행에서 scaffold 가 "bash 없음"으로 모두 실패했다 — 없음
 
 ## Final Summary
 
