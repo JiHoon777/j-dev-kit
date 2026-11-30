@@ -1,12 +1,12 @@
 ---
 id: '020'
 title: /start 가 매번 싣는 글의 중복을 걷고 018 이 남긴 고장을 고친다
-status: To Do
+status: In Progress
 labels: [chore]
 priority: medium
 dependencies: ['018']
 created_date: 2026-11-30
-updated_date: 2026-11-30
+updated_date: 2026-12-01
 ---
 
 ## Description
@@ -77,11 +77,64 @@ updated_date: 2026-11-30
 
 ## Implementation Plan
 
-만들 때는 비워 둔다. `/start`가 계획을 적는다.
+**무엇을 하나:** `/start`가 매번 싣는 네 파일에서 같은 규칙의 되풀이(`안쪽.md` 1-1~1-10, 1-17)를 한 곳만 남기고 걷는다. worker.md 멈춤 목록을 묻는 기준 1 과 맞추고, 닿는 곳 없는 줄 둘을 지운다. `check-repo-rules.sh`가 perl 없이 통과하는 것과 `test-make-worktree.sh`의 경로 비교를 고친다. 훅 프로세스를 확인하고 019 에 AC 를 더한다. 빼는 것: 리뷰 후보 C·D·E, 1-11·1-18, 묻는 기준 1 의 내용.
+
+**플레이북:** A 는 `refactoring.md`다. 동작 계약은 start-plan-real eval 의 전 판과 AC #4 의 남길 줄로 고정한다. B 의 스크립트 둘은 `bug-fix.md`다. 실패하는 재현을 고치기 전에 커밋한다.
+
+**도구와 단계:** `claude plugin validate`, `claude plugin eval`(start-plan-real, `--ablation none --runs 3`, 터미널 패널), bash 시나리오 테스트, `grep -n`, `wc -c`. 설치할 것은 없다.
+
+1. 전 판: eval 을 바꾸기 전 사본(`.claude/.local/run-020/before`)으로 돌린다. 네 파일 바이트를 잰다.
+2. AC #7: `test-check-repo-rules.sh`에 perl 이 127 로 끝나는 가짜를 PATH 앞에 둔 시나리오를 더하고 실패를 본다. `check-repo-rules.sh`가 perl 의 끝 값을 보고 이유 한 줄과 실패로 끝나게 고친다.
+3. AC #8: `test-make-worktree.sh`의 경로 비교 둘을 같은 파일인지 보는 `-ef`로 바꾼다. 고치기 전에, git 을 감싸 `worktree list` 경로를 같은 폴더의 다른 표기(`/private/var` → `/var`)로 바꾸는 재현으로 실패를 본다. `make-worktree.sh`는 건드리지 않는다.
+4. AC #1~#5: 아래 표대로 네 파일을 고친다. `PROCEDURE_MAX_BYTES`를 새 절차 크기로 내린다.
+5. AC #10: 019 에 AC #6 을 더한다.
+6. AC #9: 이 세션(0.21.0)에서 플러그인 `skills/` 파일을 Read 한 뒤 `ps`로 `log-read.sh`가 남았는지 본다.
+7. version 0.21.1, 후 판 eval, 검증 명령.
+
+| 규칙(`안쪽.md`) | 남길 곳 | 걷을 곳 |
+| --- | --- | --- |
+| 1-1 지시문 첫 줄 worker.md | procedure.md:11 | SKILL.md:104 |
+| 1-2 "닿는 길은 이것뿐" | procedure.md:122 | SKILL.md:104 |
+| 1-3 `stack:` 규칙 | procedure.md:67 | SKILL.md:95 (고유한 "플레이북·figure-it-out 때도 건너뛰지 않는다"만 남김) |
+| 1-4 검증 스킬 질문 조건 | procedure.md:86 | SKILL.md:100 |
+| 1-5 deslop·no-comments | procedure.md:126 | SKILL.md:105, procedure.md:121 |
+| 1-6 설치 규칙 | SKILL.md:52-58 | procedure.md:86, :118 |
+| 1-7 돌려 보면 정해지는 갈림길 | SKILL.md:51 | SKILL.md:97, procedure.md:81, :84 |
+| 1-8 묻는 기준만 묻는다 = never-block | SKILL.md:41·49 | SKILL.md:160 뒷문장, procedure.md:3 |
+| 1-9 CLAUDE.md 우선 | SKILL.md:35 | procedure.md:9 (worker.md:3 은 PR 줄과 함께) |
+| 1-10 스킬 본문 읽는 법 | SKILL.md:90 | SKILL.md:125, procedure.md:7 (색인을 가리키기만) |
+| 1-17 모델 역할 | settings.md 역할 표 | procedure.md:122, :160, :172, :186, SKILL.md:86 괄호 |
+
+**성공 기준:**
+- #1: 규칙별 `grep -n` 출력. #2: worker.md 와 SKILL.md:43 을 나란히, procedure.md 5단계 `grep`. #3·#4: `grep -n`. #5: `wc -c` 전·후, 검사 스크립트 상수.
+- #6: eval JSON 두 개의 평균 ± 표준편차와 012 판정 규칙. 실행마다 `error`가 없는지도 본다.
+- #7: `bash scripts/test-check-repo-rules.sh`. #8: 이 맥에서 테스트 통과와 표기 차이 재현. Windows 실행은 이 맥에서 할 수 없다.
+- #9: `ps` 출력과 사용 기록 줄. #10: `grep -n` 019.
+- 스택 점검: `stack: 없음`이라 부르지 않는다.
 
 ## Implementation Notes
 
 작업하며 알게 된 것, 계획에서 바뀐 것.
+
+### Baseline
+
+- 2026-12-01, macOS(darwin, bash 5.2). `claude plugin validate . && bash scripts/check-repo-rules.sh` 통과(끝 값 0).
+- `bash scripts/test-make-worktree.sh` 끝 값 0, `bash scripts/test-check-repo-rules.sh` 57 개 중 57 개. 이 맥에서는 B 의 두 실패가 재현되지 않는다(항목은 Windows 에서 재현했다).
+- 네 파일 바이트(전): SKILL.md 17,114 + procedure.md 38,505 + settings.md 4,615 + worker.md 1,819 = 62,053 B.
+
+### 사용자가 정한 것
+
+- eval 은 이 세션의 워크트리 가드가 낱말 "eval"을 막아 Terminal 패널에서 돌린다(착수 전 질문의 답).
+
+### 정한 것
+
+- 플레이북은 A 에 `refactoring.md`, B 의 스크립트 둘에 `bug-fix.md` — 두 갈래지만 작아 `figure-it-out`까지 갈 일이 아니다 — 낮음
+- eval 은 판마다 `--ablation none --runs 3 -j 2`로 돌린다 — 2026-12-01 공식 문서(plugin-evals, cli-reference)를 다시 확인했다. 두 판을 한 번에 견주거나 결과를 재사용하는 옵션은 없다. `-j`는 시간만 줄이고 비용은 같다 — 동시 실행이 사용량 한도에 걸리면 그 실행은 0점이라 다시 돌린다, 낮음
+- worker.md 멈춤 목록은 기준 1 의 목록을 그대로 옮긴다. 옛 목록의 "공유 브랜치로의 강제 푸시"와 "실행 밖의 사람에게 가는 메시지"는 머리말 "되돌릴 수 없거나 밖으로 나가는 일"에 든다 — AC #2 가 "같은 일"을 요구한다 — 하위 에이전트가 밖으로 가는 메시지를 낱낱이 적힌 경우만큼 조심하지 않을 수 있다, 낮음
+- deslop 의 "커밋마다 하지 않는다"는 6단계 하나만 남긴다 — deslop 은 모델 호출이 꺼져 있어 6단계가 부를 때만 읽힌다 — 낮음
+- perl 은 `command -v`가 아니라 실행의 끝 값으로 본다 — 없는 것과 고장 난 것을 함께 잡는다 — 없음
+- 경로 비교는 `[ a -ef b ]`(같은 파일)로 한다 — 표기가 달라도 같은 폴더면 참이고 `make-worktree.sh` 출력은 그대로다. Git Bash 에서도 `-ef`가 맞게 도는지는 추론이다 — Windows 에서 다시 실패할 수 있다, 중간
+- version 은 0.21.1 — 동작을 바꾸지 않는 정리와 검사 고장 고침이다 — 없음
 
 ## Final Summary
 
