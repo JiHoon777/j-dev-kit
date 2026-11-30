@@ -154,8 +154,12 @@ s_names_known()      { skill alpha go && skill workflow run && mkdir -p plugins/
 s_names_in_docs()    { mkdir -p docs/backlog && echo '옛 `/task`와 `/until-done`, workflow:nope' > docs/backlog/001-x.md; }
 s_cmd_in_fence()     { printf '%s\n' '```' '/task 001' '```' >> README.md; }
 s_cmd_plain_korean() { echo '이제는 /lead로 맡기지 않는다' >> plugins/alpha/skills/a.md; bump alpha; }
-s_not_cmds()         { skill alpha go && printf '%s\n' '</details>' '`$env/*/private`' '근거는 다이어트-진단/eval-운영.md' \
+s_cmd_bold()         { echo '- **/task:** 옛 항목' >> README.md; }
+s_cmd_sentence_end() { echo '이제는 /task.' >> README.md; }
+s_cmd_adjacent()     { skill alpha go && echo '`/go /lead` 를 쓴다' >> README.md; }
+s_not_cmds()         { skill alpha go && skill workflow start && printf '%s\n' '</details>' '`$env/*/private`' '근거는 다이어트-진단/eval-운영.md' \
                          '<ref>/worker.md, ${CLAUDE_SKILL_DIR}/references, w/018-x, ~/.claude, https://x.com/plugins/a' \
+                         '`/workflow:start 018`, 통과/fail, cmd /c dir, '"'@/components'"', /go.' \
                          '평문 /go 001 과 코드 블록' '```' '/go' '```' >> plugins/alpha/skills/a.md; bump alpha; }
 
 pass=0 total=0
@@ -237,7 +241,10 @@ scenario "SKILL.md 없는 폴더를 가리킴 → 실패"    1 s_workflow_no_ski
 scenario "허용 목록 명령과 있는 스킬만 → 통과"   0 s_names_known       "!없는"
 scenario "docs/ 의 옛 이름 → 통과"               0 s_names_in_docs
 scenario "코드 블록의 지운 명령 → 실패"          1 s_cmd_in_fence      "없는 명령: README.md:6 /task"
-scenario "백틱 없이 조사가 붙은 지운 명령 → 실패" 1 s_cmd_plain_korean "/lead"
+scenario "백틱 없이 조사가 붙은 지운 명령 → 실패" 1 s_cmd_plain_korean "없는 명령: plugins/alpha/skills/a.md:2 /lead"
+scenario "굵게 쓴 지운 명령 → 실패"              1 s_cmd_bold          "없는 명령: README.md:5 /task"
+scenario "문장 끝 마침표가 붙은 지운 명령 → 실패" 1 s_cmd_sentence_end "없는 명령: README.md:5 /task"
+scenario "있는 명령 뒤에 이어 쓴 지운 명령 → 실패" 1 s_cmd_adjacent    "없는 명령: README.md:5 /lead"
 scenario "닫는 태그·경로·URL·있는 스킬 → 통과"   0 s_not_cmds          "!없는"
 
 echo "$total 개 중 $pass 개 맞음"

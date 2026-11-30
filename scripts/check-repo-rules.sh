@@ -5,7 +5,7 @@
 # 3. 두 벌인 port_open(start 의 pick-port.sh, frontend-start-check 의 dev-server.sh)의 본문이 같다.
 # 4. SKILL.md 가 20000 B 를 넘지 않는다. start 절차 파일이 PROCEDURE_MAX_BYTES 를 넘지 않는다.
 # 5. plugins/ 의 마크다운(evals 제외), README 두 개, CLAUDE.md 가 없는 이름을 가리키지 않는다.
-#    workflow:<이름> 은 workflow 의 스킬이나 에이전트, 글 속 /<이름>(앞이 줄 처음·공백·문장 부호이고 뒤가 경로가 아닌 것)은 이 저장소의 스킬, outside_cmds, path_words.
+#    workflow:<이름> 은 workflow 의 스킬이나 에이전트, 글 속 /<이름>(perl 로 뽑는다. 앞이 줄 처음·공백·여는 기호, 뒤가 경로·확장자·플러그인 접두어가 아닌 것)은 이 저장소의 스킬, outside_cmds, path_words.
 # 기준 브랜치(인자, 기본 main. 없으면 origin/<기준>) 대비:
 # 6. 바뀐 플러그인은 plugin.json 의 version 을 올렸다(내리지 않았다).
 # 7. 바뀐 스크립트(plugins/ 의 .sh, evals 제외. 이 스크립트)의 짝 테스트 scripts/test-<이름>.sh 와
@@ -100,7 +100,8 @@ fi
 
 outside_cmds=' plugin mcp model loop dedupe '
 path_words=' tmp '
-slash_cmd_re='/([a-z][a-z0-9-]*)'
+# 앞이 줄 처음·공백·여는 기호이고(앞이 /* 인 glob 은 뺀다) 뒤가 경로·확장자·플러그인 접두어(/이름:x)가 아닌 /이름
+slash_names='while (m{(?<!/\*)(?<![^\s`(*~"\x27|\[])/([a-z][a-z0-9-]*[a-z0-9])(?=$|[^A-Za-z0-9_/.:-]|[.:](?![A-Za-z0-9]))}g) { print "$ARGV:$.:/$1\n" } close ARGV if eof'
 skills=' '
 for f in plugins/*/skills/*/SKILL.md; do
   [ -f "$f" ] && f=${f%/SKILL.md} && skills+="${f##*/} "
@@ -117,13 +118,13 @@ while IFS=: read -r f n m; do
       echo "없는 이름: $f:$n $m. plugins/workflow/skills/$name/SKILL.md 도 plugins/workflow/agents/$name.md 도 없다."
       ;;
     *)
-      [[ $m =~ $slash_cmd_re ]] && name=${BASH_REMATCH[1]}
+      name=${m#/}
       [[ $skills$outside_cmds$path_words == *" $name "* ]] && continue
       echo "없는 명령: $f:$n /$name. 이 저장소의 스킬(plugins/*/skills/)에도 check-repo-rules.sh 의 outside_cmds 에도 없다."
       ;;
   esac
   fail=1
-done < <([ "${#files[@]}" = 0 ] || grep -HnoE '(^|[^A-Za-z0-9_./:~$}>)*<-])/[a-z]([a-z0-9-]*[a-z0-9])?([^A-Za-z0-9_./-]|$)|workflow:[A-Za-z0-9_-]+' "${files[@]}")
+done < <([ "${#files[@]}" = 0 ] || { grep -HnoE 'workflow:[A-Za-z0-9_-]+' "${files[@]}"; perl -ne "$slash_names" "${files[@]}"; })
 
 for ref in "$base_branch" "origin/$base_branch"; do
   base=$(git merge-base "$ref" HEAD 2>/dev/null) && break
