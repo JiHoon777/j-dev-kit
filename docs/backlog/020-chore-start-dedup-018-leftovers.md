@@ -53,14 +53,14 @@ updated_date: 2026-12-01
 
 <!-- AC:BEGIN -->
 
-- [ ] #1 `안쪽.md` 1-1~1-10, 1-17 의 규칙마다 메인 세션이 싣는 글(SKILL.md, procedure.md, settings.md)에 한 번만 나온다. 규칙별 `grep -n` 출력이 Implementation Notes 에 있다. worker.md 는 하위 에이전트에 닿는 길이라 셈에서 뺀다
+- [x] #1 `안쪽.md` 1-1~1-10, 1-17 의 규칙마다 메인 세션이 싣는 글(SKILL.md, procedure.md, settings.md)에 한 번만 나온다. 규칙별 `grep -n` 출력이 Implementation Notes 에 있다. worker.md 는 하위 에이전트에 닿는 길이라 셈에서 뺀다
 - [x] #2 worker.md 의 멈춤 목록과 SKILL.md 묻는 기준 1 이 같은 일을 담는다. 절차 5단계 "맡길 때"에 그 목록을 다시 적지 않는다
 - [x] #3 worker.md 의 PR 제목·본문 줄과 settings.md 의 옛 역할 키 줄이 없다
 - [x] #4 "하위 세션을 띄우지 않는다", "플랜 모드에 들어가지 않는다", `auto`/`inherit` 풀이, SKILL.md 의 "절차를 끝까지 읽는다"가 남아 있다
 - [x] #5 네 파일의 바이트 합을 전·후로 잰 값이 Implementation Notes 에 있고, 합이 줄었다. `PROCEDURE_MAX_BYTES`가 줄어든 절차 크기로 내려가 있다
 - [x] #6 CLAUDE.md `## eval`대로 `/start` 사례만 전·후로 돌렸고, 012 판정 규칙으로 나빠지지 않았다
 - [x] #7 perl 이 없는 것처럼 돌리면 `check-repo-rules.sh`가 0 이 아닌 값으로 끝나고 이유를 한 줄 찍는다. 이 시나리오가 `scripts/test-check-repo-rules.sh`에 있고 통과한다
-- [ ] #8 `bash scripts/test-make-worktree.sh`가 이 기계(Windows, Git Bash)에서 끝 값 0 으로 끝난다. `make-worktree.sh`가 찍는 첫 줄의 경로 형식은 그대로다
+- [ ] #8 `bash scripts/test-make-worktree.sh`가 이 기계(Windows, Git Bash)에서 끝 값 0 으로 끝난다. `make-worktree.sh`가 찍는 첫 줄의 경로 형식은 그대로다 (확인 못 함, 사용자가 받아들임)
 - [x] #9 0.21.0 실제 세션에서 사용 기록 훅이 끝난 뒤 `log-read.sh` 프로세스가 남는지 확인했다. 그 방법과 결과가 Implementation Notes 에 있다. 남으면 고쳤다
 - [x] #10 019 에 "기록을 다 쓴 뒤 사용 기록 훅을 남길지 지울지와 이유가 적혀 있다"는 AC 가 있다
 
@@ -125,12 +125,21 @@ updated_date: 2026-12-01
 ### 사용자가 정한 것
 
 - eval 은 이 세션의 워크트리 가드가 낱말 "eval"을 막아 Terminal 패널에서 돌린다(착수 전 질문의 답).
+- 마지막 메시지의 네 결정을 추천대로 한다("ㅇ ㅇ", 2026-12-01):
+  - worker.md 멈춤 목록과 묻는 기준 1 에 "강제 푸시"와 "다른 사람에게 가는 메시지"를 함께 더한다.
+  - AC #1 의 1-10: 맡길 때 지시문 안의 경로는 worker.md 처럼 하위 에이전트에 가는 글로 보고 셈에서 뺀다.
+  - AC #8: Windows 실행은 확인 못 함으로 남기고 닫는다.
+  - 나중 후보(kit-setup 의 옛 키 옮기기, 남은 중복)는 항목으로 만들지 않는다.
+
+### 머지
+
+- 로컬에서 main 에 머지하고 main 을 푸시한다(설정 `merge: local`, 사용자가 "ㅇ ㅇ"으로 받아들임).
 
 ### 정한 것
 
 - 플레이북은 A 에 `refactoring.md`, B 의 스크립트 둘에 `bug-fix.md` — 두 갈래지만 작아 `figure-it-out`까지 갈 일이 아니다 — 낮음
 - eval 은 판마다 `--ablation none --runs 3 -j 2`로 돌린다 — 2026-12-01 공식 문서(plugin-evals, cli-reference)를 다시 확인했다. 두 판을 한 번에 견주거나 결과를 재사용하는 옵션은 없다. `-j`는 시간만 줄이고 비용은 같다 — 동시 실행이 사용량 한도에 걸리면 그 실행은 0점이라 다시 돌린다, 낮음
-- worker.md 멈춤 목록은 기준 1 의 목록을 그대로 옮긴다. 옛 목록의 "공유 브랜치로의 강제 푸시"와 "실행 밖의 사람에게 가는 메시지"는 머리말 "되돌릴 수 없거나 밖으로 나가는 일"에 든다 — AC #2 가 "같은 일"을 요구한다 — 하위 에이전트가 밖으로 가는 메시지를 낱낱이 적힌 경우만큼 조심하지 않을 수 있다, 낮음
+- worker.md 멈춤 목록은 기준 1 의 목록을 그대로 옮긴다 — AC #2 가 "같은 일"을 요구한다 — 없음. 처음에는 옛 목록의 "강제 푸시"와 "밖의 사람에게 가는 메시지"를 머리말에 든다고 보고 뺐다. 리뷰에서 둘이 이름으로 빠진 것이 짚혀, 사용자 결정으로 두 목록에 함께 더했다(`### 리뷰`)
 - deslop·no-comments 는 6단계 1 의 지시 하나만 남기고, "커밋마다 하지 않는다"는 따로 두지 않는다 — deslop 은 모델 호출이 꺼져 있어 6단계가 부를 때만 읽힌다(SKILL.md 색인 첫 문단의 경로 규칙으로 찾는다) — 5단계에서 커밋마다 정리할 수 있다, 낮음
 - SKILL.md 4절에서 "설정 파일은 `/kit-setup`이 쓴다. 없으면 그 파일의 기본값을 쓴다"도 뺐다 — settings.md 3·10줄과 같은 말이고 1-17 과 같은 문단이다(`principle-laziness-protocol`) — 없음
 - 맡길 때 지시문의 "파일 안의 `${CLAUDE_SKILL_DIR}`는 그 폴더다"를 뺐다 — 맡은 에이전트가 읽는 두 절(`### 일하는 방식`, `### 원칙`)에 그 변수가 더는 없다. 원칙 절 첫 줄(경로)을 지워서다 — 없음
@@ -191,10 +200,10 @@ references/settings.md:28:mechanical
 
 ### 재현과 확인 (AC #2·#3·#4·#5·#7·#8·#9·#10)
 
-- #2: `grep -n '되돌릴 수 없거나 밖으로' SKILL.md references/worker.md` → SKILL.md:43 "머지, 기준 브랜치·배포 브랜치로 푸시, 삭제, 원격 DB, 배포", worker.md:11 "(머지, 기준 브랜치·배포 브랜치로 푸시, 삭제, 원격 DB, 배포)". `grep -nF '원격 DB' references/procedure.md` → 출력 없음.
+- #2: `grep -o` → SKILL.md:43 과 worker.md:11 모두 "머지, 기준 브랜치·배포 브랜치로 푸시, 강제 푸시, 삭제, 원격 DB, 배포, 다른 사람에게 가는 메시지"(사용자 결정으로 두 일을 함께 더한 뒤). `grep -nF '원격 DB' references/procedure.md` → 출력 없음.
 - #3: `grep -nE 'PR 제목|PR 본문|PR 을 연다면|옛 역할 키' references/worker.md references/settings.md` → 출력 없음.
 - #4: `grep -nF` → SKILL.md:14 "끝까지 읽고 그대로 따른다", SKILL.md:18 "하위 세션을 띄우지 않는다", procedure.md:75 "플랜 모드에 들어가지 않는다", settings.md:41 `inherit`, :42 `auto`.
-- #5: `wc -c` 전 62,053 B(17,114 + 38,505 + 4,615 + 1,819), 뒤 58,501 B(15,646 + 37,086 + 4,403 + 1,366). 3,552 B 줄었다(리뷰에서 SKILL.md 에 가리킴 한 구절을 더한 뒤). `scripts/check-repo-rules.sh`의 `PROCEDURE_MAX_BYTES=37086`.
+- #5: `wc -c` 전 62,053 B(17,114 + 38,505 + 4,615 + 1,819), 뒤 58,607 B(15,699 + 37,086 + 4,403 + 1,419). 3,446 B 줄었다(리뷰와 사용자 결정으로 가리킴 한 구절과 멈춤 목록 두 일을 더한 뒤). `scripts/check-repo-rules.sh`의 `PROCEDURE_MAX_BYTES=37086`.
 - #7: 고치기 전 `bash scripts/test-check-repo-rules.sh` → "틀림: perl 없음 → 실패 (종료 0, 기대 1 …) / perl: command not found / 저장소 규칙 검사 통과", 58 개 중 57 개(커밋 5e03fbf). 고친 뒤 58 개 중 58 개. 항목의 재현(`perl`을 127 로 끝나는 함수로 덮고 `export -f`)으로도 "perl 을 돌리지 못해 글 속 /<이름> 검사를 하지 못했다. perl 을 PATH 에 둔다."와 끝 값 1.
 - #8: 이 맥에서는 그대로 통과한다. 같은 종류의 실패를 만들려고 git 을 감싸 `worktree list` 경로를 같은 폴더의 다른 표기(`/private/var/…` → `/var/…`)로 바꿨다. 고치기 전: "실패: 첫 줄이 워크트리 경로", "실패: 이름 없이 첫 줄이 기준 폴더", 끝 값 1(항목이 Windows 에서 본 두 시나리오와 같다). 고친 뒤: 감싼 git 과 그대로 모두 끝 값 0. `make-worktree.sh`는 바꾸지 않았다(`git diff main...HEAD -- plugins/workflow/skills/start/scripts/` 비어 있음). Windows Git Bash 에서는 돌리지 못했다.
 - #9: 이 세션이 0.21.0 실제 세션이다(플러그인 루트 `~/.claude/plugins/cache/j-dev-kit/workflow/0.21.0`). 방법: 플러그인 `skills/` 파일을 Read 도구로 읽어 훅을 일으키고, 사용 기록에 줄이 생긴 것을 본 뒤 `ps -axo pid,ppid,etime,command | grep '[l]og-read'`. 결과: 06:39:53 절차 전체(38,505 B, 남은 입력을 비우는 길) 읽기 뒤 몇 분 지나 본 `ps`에 없음. 06:54:32 기록 줄이 생기고 06:54:33 `ps`에 없음. 같은 기계의 다른 저장소 세션(todak) 훅 셋도 남지 않았다. 고칠 것 없음.
@@ -203,18 +212,18 @@ references/settings.md:28:mechanical
 
 ### AC 판정
 
-- #2 통과 — 실행으로 확인 — 위 `grep` 출력. 두 목록이 같은 다섯 일이고 절차에는 그 목록이 없다
+- #2 통과 — 실행으로 확인 — 위 `grep` 출력. 두 목록이 같은 일곱 일이고 절차에는 그 목록이 없다
 - #3 통과 — 실행으로 확인 — `grep` 출력 없음
 - #4 통과 — 실행으로 확인 — `grep -nF` 다섯 줄
-- #5 통과 — 실행으로 확인 — `wc -c` 62,053 → 58,501 B, `PROCEDURE_MAX_BYTES=37086`
+- #5 통과 — 실행으로 확인 — `wc -c` 62,053 → 58,607 B, `PROCEDURE_MAX_BYTES=37086`
 - #6 통과 — 실행으로 확인 — eval 0.718 ± 0.118 → 0.795 ± 0.089, 012 규칙으로 같음
 - #7 통과 — 테스트로 확인 — `test-check-repo-rules.sh` 58/58, 고치기 전 57/58
 - #9 통과 — 실행으로 확인 — `ps`에 `log-read.sh` 없음, 기록 줄 06:39:53·06:54:32
 - #10 통과 — 실행으로 확인 — 019 AC #6
 - DoD #1 통과 — 실행으로 확인 — `claude plugin validate . && bash scripts/check-repo-rules.sh` 끝 값 0
 - DoD #2 통과 — 실행으로 확인 — `plugin.json` 0.21.0 → 0.21.1
-- #1 확인 못 함 — 판정 에이전트 — 규칙 11개 중 10개는 한 번씩만 나온다(grep 을 다시 돌려 같은 출력). 1-10 의 경로가 SKILL.md:90 과 맡길 때 지시문(procedure.md:121)에 두 번 나온다. AC 가 셈에서 빼는 것은 worker.md 뿐이라, 지시문을 같은 이유로 뺄지는 AC 문구로 정해지지 않는다(사람이 정할 것)
-- #8 확인 못 함 — 판정 에이전트 — 뒤 절반(`make-worktree.sh` 그대로)은 실행으로 확인. 앞 절반 "Windows Git Bash 에서 끝 값 0"은 이 맥에서 돌릴 수 없다. 판정도 감싼 git 으로 같은 두 실패(main 판 테스트)와 통과(지금 판)를 다시 재현했다
+- #1 통과 — 실행으로 확인 — 사용자가 맡길 때 지시문 안의 경로를 worker.md 처럼 셈에서 빼기로 정했다(`### 사용자가 정한 것`). 판정 에이전트: 규칙 11개 중 10개는 한 번씩만 나온다(grep 을 다시 돌려 같은 출력). 1-10 의 경로가 SKILL.md:90 과 맡길 때 지시문(procedure.md:121)에 두 번 나온다. AC 가 셈에서 빼는 것은 worker.md 뿐이라 이것은 사용자가 정했다
+- #8 확인 못 함 — 실행으로 확인(뒤 절반만) — 사용자가 받아들이고 닫는다. 뒤 절반(`make-worktree.sh` 그대로)은 실행으로 확인. 앞 절반 "Windows Git Bash 에서 끝 값 0"은 이 맥에서 돌릴 수 없다. 판정도 감싼 git 으로 같은 두 실패(main 판 테스트)와 통과(지금 판)를 다시 재현했다
 
 ### 마무리 점검
 
@@ -229,13 +238,13 @@ references/settings.md:28:mechanical
   - SKILL.md 색인의 `create-verification-skill` 줄에 "(만들지는 절차 3단계 7 에서 정한다)"를 더했다. 조건을 지운 뒤 색인 줄만 보면 묻지 않고 만들 수 있었다. 조건은 다시 적지 않고 가리키기만 한다(1-3 과 같은 방식).
   - `figure-it-out/SKILL.md` 첫 할 일을 "`## 5. 색인` 첫 문단(본문 경로)과 `### 원칙`을 읽는다"로 바꿨다. `### 원칙` 첫 줄(경로)을 지워 `/figure-it-out`을 직접 부르면 원칙 본문 경로를 잃었다.
   - 이 항목의 eval 줄을 한 줄로 줄였다. CLAUDE.md `## eval`은 결정을 바꾼 숫자만 항목에 둔다.
+- 사람이 정할 🟡(멈춤 목록에서 이름으로 빠진 "강제 푸시"와 "밖의 사람에게 가는 메시지"): 마지막 메시지로 넘겼고, 사용자 결정대로 묻는 기준 1(SKILL.md:43)과 worker.md:11 에 함께 더했다. 두 목록은 글자까지 같다. 옛 목록의 "공유 브랜치로의"를 빼 "강제 푸시"로 적었으니 작업 브랜치 강제 푸시도 이제 묻는다. 플러그인에 작업 브랜치를 강제 푸시하는 절차는 없다. 새 판정 에이전트가 고쳐짐(실행으로 확인)으로 판정했다.
 - 고치지 않은 🟡:
-  - worker.md 멈춤 목록에서 빠진 "강제 푸시"와 "실행 밖의 사람에게 가는 메시지": 사람이 정할 것. 고치려면 AC #2 를 지키려고 SKILL.md 묻는 기준 1 도 바꿔야 한다.
   - 7단계의 "기준에서도 통과: test-make-worktree.sh": 고친 것이 테스트 자체라 기준 소스에서도 통과할 수밖에 없다(판정도 같은 의견). 고친 것의 증거는 감싼 git 재현이다.
 - ⚪ 6(고치지 않음): "삭제"가 "데이터 삭제"보다 넓다, "커밋마다 하지 않는다"가 없어졌다, perl 실패 안내가 늘 PATH 탓을 한다, README 의 검사 실패 목록에 perl 이 없다, 옛 역할 키 안내를 지웠다(AC #3), 9단계 기계적 수정에 역할 표시가 없다.
 - 틀림 6: prototype 가리킴 삭제(AC #1 이 요구), `-ef`가 상대 경로를 통과시킨다, "맡길 때"의 멈춤 목록 삭제(AC #2 가 요구), perl 2-인자 open, 가짜 perl 과 PATH 범위, 지운 안내 줄들.
 - 기존 문제 1: `check-repo-rules.sh`의 perl 은 읽지 못한 파일에 "Can't open"만 찍고 0 으로 끝난다. 앞의 `[ -f ]`가 걸러 남는 경우는 읽기 권한 없는 md 뿐이다.
-- 고친 뒤 eval 은 다시 돌리지 않았다. SKILL.md 에 더한 것은 가리킴 한 구절이고 `start-plan-real`의 3단계 계획과 상관없다.
+- 고친 뒤 eval 은 다시 돌리지 않았다. SKILL.md 에 더한 것은 가리킴 한 구절과 묻는 기준 1 의 두 일이고, `start-plan-real`의 3단계 계획과 상관없다.
 
 ## Final Summary
 
