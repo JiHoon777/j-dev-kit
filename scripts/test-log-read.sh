@@ -45,6 +45,11 @@ logged "플러그인 플레이북 Read → 한 줄" "$fake_root" "$(read_in "$pr
 skipped "다른 파일 Read → 없음" "$fake_root" "$(read_in "$proj" "$proj/README.md")"
 skipped "플러그인의 skills 밖 Read → 없음" "$fake_root" "$(read_in "$proj" "$fake_root/hooks/hooks.json")"
 skipped "이름만 비슷한 옆 폴더 Read → 없음" "$fake_root" "$(read_in "$proj" "$fake_root-old/skills/start/SKILL.md")"
+logged "start 옆 원칙을 ../ 로 Read → 접은 경로 한 줄" "$fake_root" "$(read_in "$proj" "$fake_root/skills/start/../principle-x/SKILL.md")" proj w/007-x read skills/principle-x/SKILL.md
+skipped "../ 로 skills 밖을 Read → 없음" "$fake_root" "$(read_in "$proj" "$fake_root/skills/start/../../hooks/hooks.json")"
+long=$(printf 'x%.0s' $(seq 1 200000))
+out=$(printf '{"cwd":"%s","tool_name":"Read","tool_input":{"file_path":"%s"},"tool_response":{"content":"%s"}}' "$proj" "$proj/a.txt" "$long" | CLAUDE_PLUGIN_ROOT=$fake_root bash "$hook" 2>&1; echo "writer=${PIPESTATUS[0]}")
+check "긴 결과 본문 → 입력을 다 읽어 쓰는 쪽이 끊기지 않음" [ "$out" = "writer=0" ]
 logged "workflow:start Skill → 한 줄" "$fake_root" "$(skill_in "$proj" workflow:start)" proj w/007-x skill workflow:start
 skipped "다른 플러그인 Skill → 없음" "$fake_root" "$(skill_in "$proj" figma:figma-use)"
 skipped "접두어 없는 Skill → 없음" "$fake_root" "$(skill_in "$proj" code-review)"

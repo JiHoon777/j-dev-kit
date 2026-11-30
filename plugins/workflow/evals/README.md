@@ -26,7 +26,7 @@
 2. 사본마다 돌린다. 평소에는 `--ablation none`, 기준선이 필요할 때만 `--ablation with-without`이다. LLM 채점은 시험받는 모델과 다른 `sonnet`으로 한다. 셸 도구는 주지 않는다(Windows 에는 eval 샌드박스가 없다).
 
 ```bash
-claude plugin eval <사본> --ablation none --scaffold --trust-plugin --model opus --judge-model sonnet --runs 5 --no-publish --threshold 0 -j 3 --json <사본>.json
+claude plugin eval <사본> --tag <태그> --ablation none --runs 3 --max-cost-usd <상한> --scaffold --trust-plugin --model opus --judge-model sonnet --no-publish --threshold 0 --json <사본>.json
 ```
 
    - Windows PowerShell 에서 돌리면 scaffold 가 `bash`를 찾도록 `C:\Program Files\Git\bin`을 PATH 앞에 둔다. 없으면 모든 실행이 "bash 없음"으로 실패한다.

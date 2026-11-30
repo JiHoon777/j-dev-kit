@@ -64,6 +64,8 @@ git -C "$tmp/f-app" commit -q --allow-empty -m work
 is "앱 워크트리에 커밋이 있음 → other" "$tmp/f-app" other
 git -C "$tmp/f" worktree add -q "$tmp/f-old" -b w/000-old main
 is "다른 항목의 커밋 없는 w/ 워크트리 → merged" "$tmp/f-old" merged
+git -C "$tmp/f" worktree add -q --detach "$tmp/f-detached" main
+is "HEAD 가 분리된 워크트리 → other" "$tmp/f-detached" other
 git -C "$tmp/f" switch -q -c feature
 is "워크트리 밖 커밋 없는 새 브랜치 → other" "$tmp/f" other
 git -C "$tmp/f-app2" switch -q main

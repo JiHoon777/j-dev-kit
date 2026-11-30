@@ -1,6 +1,6 @@
 # Opening a PR
 
-> 원문: `cursor/plugins`의 `pstack/skills/poteto-mode/playbooks/opening-a-pr.md` (MIT, Lauren Tan). Cursor 이름을 Claude Code 것으로 바꿨다. 원문은 모든 플레이북의 끝에서 부른다. 여기서는 `start` 절차 12단계가 PR 로 머지할 때 부른다. 그래서 원문과 다른 점이 셋 있다. 원문의 "rebase 로 정리한다"와 "커밋 전 deslop"은 뺐다. 그 일은 절차 5·6단계가 하고, 12단계에서는 검증과 리뷰를 마친 트리를 바꾸지 않는다. 뒤따르는 PR 을 앞 PR 의 브랜치에 쌓는 문장은 뺐다. `start`는 늘 기준 브랜치에서 브랜치를 따고 기준 브랜치를 대상으로 PR 을 연다. 실행에 딸린 PR 도구와 Origin CLI 갈래는 뺐다.
+> 원문: `cursor/plugins`의 `pstack/skills/poteto-mode/playbooks/opening-a-pr.md` (MIT, Lauren Tan). Cursor 이름을 Claude Code 것으로 바꿨다. 원문은 모든 플레이북의 끝에서 부른다. 여기서는 `start` 절차 12단계가 PR 로 머지할 때 부른다. 그래서 원문과 다른 점이 셋 있다. 원문의 "rebase 로 정리한다"와 "커밋 전 deslop"은 뺐다. 커밋은 절차 5단계가, 정리(deslop)는 6단계가 브랜치 전체에 한 번 하고, 12단계에서는 검증과 리뷰를 마친 트리를 바꾸지 않는다. 뒤따르는 PR 을 앞 PR 의 브랜치에 쌓는 문장은 뺐다. `start`는 늘 기준 브랜치에서 브랜치를 따고 기준 브랜치를 대상으로 PR 을 연다. 실행에 딸린 PR 도구와 Origin CLI 갈래는 뺐다.
 
 **언제:** 머지 방식이 PR 일 때. `merge` 설정이 `pr`이거나 사용자가 마지막 메시지에서 PR 을 골랐을 때다. 프로젝트 CLAUDE.md 에 PR 규칙이 있으면 그것이 먼저다.
 

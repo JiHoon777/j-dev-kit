@@ -152,6 +152,11 @@ s_names_known()      { skill alpha go && skill workflow run && mkdir -p plugins/
                          'workflow:run, `workflow:rev`, 경로 `/c/Users/x`, `/usr/bin/env bash`, `/tmp`' >> plugins/alpha/skills/a.md
                        echo '`/go`' >> README.md; echo '`/loop`' > CLAUDE.md; bump alpha; }
 s_names_in_docs()    { mkdir -p docs/backlog && echo '옛 `/task`와 `/until-done`, workflow:nope' > docs/backlog/001-x.md; }
+s_cmd_in_fence()     { printf '%s\n' '```' '/task 001' '```' >> README.md; }
+s_cmd_plain_korean() { echo '이제는 /lead로 맡기지 않는다' >> plugins/alpha/skills/a.md; bump alpha; }
+s_not_cmds()         { skill alpha go && printf '%s\n' '</details>' '`$env/*/private`' '근거는 다이어트-진단/eval-운영.md' \
+                         '<ref>/worker.md, ${CLAUDE_SKILL_DIR}/references, w/018-x, ~/.claude, https://x.com/plugins/a' \
+                         '평문 /go 001 과 코드 블록' '```' '/go' '```' >> plugins/alpha/skills/a.md; bump alpha; }
 
 pass=0 total=0
 has() { printf '%s\n' "$out" | grep -qF -- "$1"; }
@@ -231,6 +236,9 @@ scenario "workflow:<없는 이름> → 실패"           1 s_workflow_missing  "
 scenario "SKILL.md 없는 폴더를 가리킴 → 실패"    1 s_workflow_no_skill "없는 이름: README.md:5 workflow:gone"
 scenario "허용 목록 명령과 있는 스킬만 → 통과"   0 s_names_known       "!없는"
 scenario "docs/ 의 옛 이름 → 통과"               0 s_names_in_docs
+scenario "코드 블록의 지운 명령 → 실패"          1 s_cmd_in_fence      "없는 명령: README.md:6 /task"
+scenario "백틱 없이 조사가 붙은 지운 명령 → 실패" 1 s_cmd_plain_korean "/lead"
+scenario "닫는 태그·경로·URL·있는 스킬 → 통과"   0 s_not_cmds          "!없는"
 
 echo "$total 개 중 $pass 개 맞음"
 [ "$pass" = "$total" ]

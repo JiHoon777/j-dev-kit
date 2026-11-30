@@ -40,7 +40,7 @@ if git show-ref -q --verify "refs/heads/$item"; then
 fi
 [ "$branch" = "$base" ] && state base
 dirs=$(git rev-parse --path-format=absolute --git-dir --git-common-dir)
-if [ "${dirs%$'\n'*}" != "${dirs#*$'\n'}" ] && [ "$(git rev-list --count "$base..HEAD" 2> /dev/null)" = 0 ] && [[ $branch != w/* ]]; then
+if [ "${dirs%$'\n'*}" != "${dirs#*$'\n'}" ] && [ "$(git rev-list --count "$base..HEAD" 2> /dev/null)" = 0 ] && [ -n "$branch" ] && [[ $branch != w/* ]]; then
   state fresh
 fi
 if [[ $branch == w/* ]]; then

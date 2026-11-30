@@ -38,18 +38,18 @@ updated_date: 2026-11-30
 - [x] #1 `i18n/`이 없다. CLAUDE.md, `check-repo-rules.sh`와 그 테스트에 번역본(`i18n/en/`) 규칙과 검사가 없다(`docs/` 밖에서 `git grep -n 'i18n'`이 비어 있다). `README.en.md`는 남아 있다
 - [x] #2 `docs/backlog/_proposals.md`가 없다
 - [x] #3 eval 사례는 Description 의 7개만 남았고, 안내 README 는 하나다
-- [ ] #4 `/backlog`가 하위 세션을 띄우지 않고 부른 세션에서 한다. backlog 스킬, README 두 개, kit-help 에 `--here`와 하위 세션 지휘 규칙이 없다
-- [ ] #5 모델 역할이 둘이다(판단하는 일 opus·xhigh, 기계적인 일 opus·high). `kit-setup`도 둘만 다룬다. `merge` 설정은 그대로다. 이 저장소의 `.claude/workflow.json`도 새 형식이다
-- [ ] #6 정리(deslop, no-comments)는 6단계에서 한 번만 한다. 5단계에 커밋마다 하는 deslop 이 없다
-- [ ] #7 리뷰가 끝난 뒤 판정 에이전트 하나가 AC 판정과 리뷰 지적 판정을 함께 한다. 고친 뒤 재판정은 따로 남는다. AC 가 실패하면 고친 뒤 리뷰를 다시 돈다
-- [ ] #8 판정의 "통과"마다 "실행으로 확인 / 테스트로 확인 / 읽기만 함" 중 하나가 붙는다. 마지막 메시지가 읽기만 한 통과의 개수를 알린다
-- [ ] #9 스택 점검은 CLAUDE.md 의 `stack:` 줄을 따른다. 줄이 있으면 그 줄에 든 영역의 점검만 부르고, `stack: 없음`이면 하나도 부르지 않고, 줄이 없으면 지금처럼 모두 부른다
-- [ ] #10 플러그인 설명(plugin.json·marketplace.json·README 표)이 500자 이하다. kit-help 에 스킬 목록 표가 없고, README 와 start 색인을 읽어 답한다. start 색인의 unslop 대상에 "대화 중 답"이 없다
-- [ ] #11 1단계의 브랜치 상태를 스크립트가 판정하고, 그 시나리오 테스트가 검증 명령에서 돈다. 절차에는 상태표 대신 결과별로 할 일만 있다
-- [ ] #12 플러그인의 스킬·원칙·플레이북 파일을 읽을 때마다 날짜·항목(브랜치)·파일이 한 줄씩 남는다. 기록은 커밋되지 않는 곳에 둔다. 훅에 시나리오 테스트가 있다
+- [x] #4 `/backlog`가 하위 세션을 띄우지 않고 부른 세션에서 한다. backlog 스킬, README 두 개, kit-help 에 `--here`와 하위 세션 지휘 규칙이 없다
+- [x] #5 모델 역할이 둘이다(판단하는 일 opus·xhigh, 기계적인 일 opus·high). `kit-setup`도 둘만 다룬다. `merge` 설정은 그대로다. 이 저장소의 `.claude/workflow.json`도 새 형식이다
+- [x] #6 정리(deslop, no-comments)는 6단계에서 한 번만 한다. 5단계에 커밋마다 하는 deslop 이 없다
+- [x] #7 리뷰가 끝난 뒤 판정 에이전트 하나가 AC 판정과 리뷰 지적 판정을 함께 한다. 고친 뒤 재판정은 따로 남는다. AC 가 실패하면 고친 뒤 리뷰를 다시 돈다
+- [x] #8 판정의 "통과"마다 "실행으로 확인 / 테스트로 확인 / 읽기만 함" 중 하나가 붙는다. 마지막 메시지가 읽기만 한 통과의 개수를 알린다
+- [x] #9 스택 점검은 CLAUDE.md 의 `stack:` 줄을 따른다. 줄이 있으면 그 줄에 든 영역의 점검만 부르고, `stack: 없음`이면 하나도 부르지 않고, 줄이 없으면 지금처럼 모두 부른다
+- [x] #10 플러그인 설명(plugin.json·marketplace.json·README 표)이 500자 이하다. kit-help 에 스킬 목록 표가 없고, README 와 start 색인을 읽어 답한다. start 색인의 unslop 대상에 "대화 중 답"이 없다
+- [x] #11 1단계의 브랜치 상태를 스크립트가 판정하고, 그 시나리오 테스트가 검증 명령에서 돈다. 절차에는 상태표 대신 결과별로 할 일만 있다
+- [x] #12 플러그인의 스킬·원칙·플레이북 파일을 읽을 때마다 날짜·항목(브랜치)·파일이 한 줄씩 남는다. 기록은 커밋되지 않는 곳에 둔다. 훅에 시나리오 테스트가 있다
 - [ ] #13 `check-repo-rules.sh`가 SKILL.md 가 20,000 B 를 넘을 때, start 절차 파일이 이 항목을 마친 크기를 넘을 때, 없는 스킬·명령 이름(예: `/task`, `/lead`)을 가리키는 글이 있을 때 실패한다. 시나리오 테스트가 있다
 - [x] #14 남긴 eval 가운데 이번 변경이 닿는 사례를 이 항목 전과 뒤로 돌린 결과(평균 ± 표준편차)가 Implementation Notes 에 있고, 바꾼 뒤가 012 판정 규칙으로 나빠지지 않았다. 닿지 않아 돌리지 않은 사례와 그 이유가 적혀 있다(2026-11-30 사용자가 좁힘)
-- [ ] #15 README 두 개와 kit-help 가 바뀐 것과 맞고, workflow `version`이 올랐다
+- [x] #15 README 두 개와 kit-help 가 바뀐 것과 맞고, workflow `version`이 올랐다
 
 <!-- AC:END -->
 
@@ -111,12 +111,40 @@ updated_date: 2026-11-30
 - #3 통과 — 실행으로 확인 — `ls -d plugins/workflow/evals/*/` 11개, 안내 README 는 `README.md` 하나(처음 확인)
 - #3 다시 통과 — 실행으로 확인 — 사용자 요청으로 넷을 더 지운 뒤 `ls -d plugins/workflow/evals/*/` 7개(create-many, real-birthday, real-line, real-sky, real-todak-002, start-plan-real, survey-outside), 파일 78개, 안내 README 하나
 - #14 통과 — 실행으로 확인 — `survey-outside` 5회씩(sonnet 채점): 바꾸기 전 0.85 ± 0.137, 바꾼 뒤 0.90 ± 0.224. 차이 0.05 가 두 표준오차 합(0.061 + 0.100 = 0.161)보다 작아 012 규칙으로 "같음"이다. 참고로 플러그인 없는 기준선은 0.25 ± 0.177. 돌리지 않은 열 사례와 이유는 `### 정한 것`의 eval 줄
-- 나머지 AC 는 리뷰 뒤 판정 에이전트가 함께 판정한다(이 항목이 만든 새 9단계)
+- 나머지 AC 는 리뷰 뒤 판정 에이전트가 함께 판정했다(이 항목이 만든 새 9단계). 아래는 판정 에이전트의 판정이다
+- #4 통과 — 읽기만 함 — `docs/` 밖 `git grep -- '--here'` 0줄, backlog/SKILL.md:18, README.md:92, README.en.md:94. eval 은 돌리지 않음
+- #5 통과 — 실행으로 확인 — settings.md:17-18·27-28, kit-setup/SKILL.md:3·33, `.claude/workflow.json` 두 키. merge 절 diff 없음
+- #6 통과 — 읽기만 함 — procedure.md:121·126, start/SKILL.md:105
+- #7 통과 — 읽기만 함 — procedure.md:129-133, :172, :177, :187
+- #8 통과 — 읽기만 함 — procedure.md:130-131, :175, :177, :187, :200, README.md:98
+- #9 통과 — 읽기만 함 — procedure.md:67, :139, start/SKILL.md:95
+- #10 통과 — 실행으로 확인 — 설명 379자(두 매니페스트 같음), README 표 칸 72·136자, kit-help 표는 증상 표 12줄뿐(main 36), kit-help/SKILL.md:17-21, start/SKILL.md:107
+- #11 통과 — 테스트로 확인 — `test-branch-state.sh` 31개, 검증 명령에서 돈다. procedure.md:35-46 은 상태 → 할 일 표
+- #12 통과 — 테스트로 확인 — hooks.json PostToolUse(Read|Skill, async), `test-log-read.sh` 29개. 실제 세션에서 훅이 도는 것은 보지 못함
+- #13 실패 — 없는 명령 검사가 백틱 꼴만 잡아 평문·코드 블록의 `/task 001`, `/lead로`가 지나간다(check-repo-rules.sh:103, :126)
+- #15 통과 — 읽기만 함(version 은 실행으로 확인: 0.20.0 → 0.21.0) — README 두 개 diff 가 같은 내용, kit-help/SKILL.md:31·44-46
+- 통과 10개 가운데 읽기만 함 6개(#4·6·7·8·9·15), 실행 2개(#5·10), 테스트 2개(#11·12)
+- #13 을 고쳤다(아래 `### 리뷰`). 새 절차대로 고친 것을 리뷰하고 다시 판정받는다
 
 ### 리뷰 준비
 
 - 스택 마무리 점검: `stack: 없음`이라 부르지 않는다(새 2·7단계 규칙).
 - `base-tests.sh main 'bash {}'`: `scripts/test-branch-state.sh`, `scripts/test-check-repo-rules.sh`, `scripts/test-log-read.sh` 셋 모두 "기준에서 실패". 이번 변경 없이는 통과하지 않으니 테스트가 변경을 증명한다.
+
+### 1차 리뷰에서 고친 것
+
+리뷰: `code-review`(14건), `security-review`(취약점 없음, 확인 못 한 것 2건). 판정 에이전트가 합친 뒤 15건: 🔴 2, 🟡 3, ⚪ 9, 기존 문제 1. 완전히 틀린 지적은 없었다.
+
+- 🔴 `create-many/fixture.sh`가 지운 `create-few/fixture.sh`를 불렀다 → 그 본문을 옮겼다
+- 🔴 없는 명령 검사가 백틱 꼴만 잡았다(AC #13) → 평문·코드 블록·조사가 붙은 `/이름`도 잡는다. 닫는 태그, glob, 경로, URL, 한글 경로 조각은 거른다. 시나리오 셋 추가, 54개 통과
+- 🟡 사용 기록 훅이 `..`를 접지 않아 같은 원칙이 다른 경로로 세어지고 skills 밖 파일도 남았다 → 경로의 `.`·`..`를 접는다. 시나리오 둘 추가
+- 🟡 `branch-state.sh`가 HEAD 가 분리된 워크트리를 `fresh`로 봐 4단계 `git branch -m`이 실패했다 → 브랜치 이름이 있을 때만 `fresh`. 시나리오 추가(고치기 전 실패 확인), 32개 통과
+- 🟡 9단계 판정 지시문에서 "중복을 합치고"가 빠졌다 → 되살렸다
+- ⚪ 셋도 고쳤다. 한 줄씩이고 방금 쓴 규칙과 어긋나거나 오류를 낼 수 있어서다: eval README 실행 예시를 CLAUDE.md `## eval`대로(`--tag`, `--runs 3`, `--max-cost-usd`), 훅이 끝날 때 남은 입력을 비운다(큰 Read 결과에서 쓰는 쪽이 SIGPIPE 141 로 끝나던 것, 시나리오 추가, 고치기 전 실패 확인), opening-a-pr 의 "절차 5·6단계" 문구
+- ⚪ 나머지 여섯은 고치지 않았다: 훅 입력 키 순서·`}`에 기댐, 서브모듈 저장소 이름, 이어 가기에서 AC 실패 뒤 `### 리뷰` 순서, 항목 없는 `w/<x>`의 이름, deslop 스킬 "언제" 문구(가져온 원문이고 어긋나지 않음, 지적의 이 부분은 틀림)
+- 사람이 정할 것 둘(마지막 메시지): 사용 기록을 끌 방법(저장소·브랜치 이름이 홈에 쌓임), 옛 역할 키를 읽지 않아 "아끼기"를 골랐던 사용자가 알림 없이 opus xhigh 로 도는 것
+- 기존 문제(나중 후보): 기준 폴더 안 `.claude/worktrees/`가 무시 목록에 없으면 기준 폴더에서 부른 `/start`가 늘 `dirty`. 이 저장소는 `.git/info/exclude`에 있어 걸리지 않는다. 판정 에이전트는 `scripts/test-make-worktree.sh`가 이 환경에서 2개 실패한다고도 했다(이 브랜치는 건드리지 않았고 검증 명령에 걸리지 않는다)
+- 절차 파일 상한 `PROCEDURE_MAX_BYTES`를 마친 크기 38505 로 맞췄다(main 38228 보다 277 B 크다. 상태표를 스크립트로 옮긴 만큼 판정 합치기·강도 값·stack 규칙 글이 늘었다)
 
 ### 사용자가 정한 것
 

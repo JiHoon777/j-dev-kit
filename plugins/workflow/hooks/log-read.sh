@@ -6,6 +6,7 @@
 # 늘 0 으로 끝나고 아무것도 출력하지 않는다.
 
 exec > /dev/null 2>&1
+trap 'cat > /dev/null' EXIT # 남은 입력을 비워 쓰는 쪽(Claude Code)이 파이프 오류를 받지 않게 한다
 # 입력은 한 줄 JSON 이다. Read 의 결과 본문(tool_response)이 길 수 있어 tool_input 이 닫힐 때까지만 읽는다
 input=
 while IFS= read -r -d '}' chunk; do
@@ -18,7 +19,16 @@ slash_path() {
   slashed=${1//\\\\//}
   slashed=${slashed//\\//}
   [[ $slashed =~ ^([A-Za-z]):(/.*)?$ ]] && slashed=/${BASH_REMATCH[1]}${BASH_REMATCH[2]}
-  slashed=${slashed%/}
+  local IFS=/ part parts kept=()
+  read -ra parts <<< "$slashed"
+  for part in "${parts[@]}"; do
+    case $part in
+      '' | .) ;;
+      ..) [ ${#kept[@]} -gt 0 ] && unset "kept[$((${#kept[@]} - 1))]" ;;
+      *) kept+=("$part") ;;
+    esac
+  done
+  slashed="/${kept[*]}"
 }
 
 [[ $input =~ $re_tool ]] || exit 0
