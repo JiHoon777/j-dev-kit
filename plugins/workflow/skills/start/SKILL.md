@@ -83,7 +83,7 @@ metadata:
 
 ## 4. 모델
 
-하위 에이전트를 띄울 때는 `${CLAUDE_SKILL_DIR}/references/settings.md`를 Read 도구로 읽고, 역할(판단하는 일은 `judgment`, 기계적인 일은 `mechanical`)에 맞는 모델과 노력을 넘긴다. 설정 파일은 `/kit-setup`이 쓴다. 없으면 그 파일의 기본값을 쓴다.
+하위 에이전트를 띄울 때는 `${CLAUDE_SKILL_DIR}/references/settings.md`를 Read 도구로 읽고, 그 파일의 역할에 맞는 모델과 노력을 넘긴다.
 
 ## 5. 색인
 
@@ -92,17 +92,14 @@ metadata:
 ### 꼭 지킬 것
 
 - 첫 메시지 → 목표와 그것을 채우는 가장 작은 변경을 되짚고 진행한다.
-- 구현 전 → 설치된 스택 점검 스킬(이름이 `-start-check`로 끝나는 것: `workflow:frontend-start-check`, `workflow:server-start-check`, 다른 플러그인이 같은 이름 규칙으로 둔 것)을 Skill 도구로 부르고, 돌려준 지킬 것을 따른다. 리뷰 전 → `-end-check`로 끝나는 것을 부른다. CLAUDE.md 에 `stack:` 줄이 있으면 그 줄에 든 영역의 점검만 부르고 `stack: 없음`이면 부르지 않는다(절차 2단계). 플레이북이나 `figure-it-out`을 따를 때도 건너뛰지 않는다.
+- 구현 전·리뷰 전 스택 점검(절차 2·7단계) → 플레이북이나 `figure-it-out`을 따를 때도 건너뛰지 않는다.
 - 고칠 코드가 어떻게 동작하는지 모른다 → `how` 스킬. 왜 그렇게 됐는지가 문제다 → `why` 스킬.
-- 돌려 보면 정해지는 갈림길 → 묻지 말고 `playbooks/prototype.md`.
 - 코드를 쓰기 전 → 데이터 모양을 먼저 정한다. 함수 경계를 넘는 변경 → `architect` 스킬.
 - 화면을 바꾸거나 UI 버그를 재현한다 → `control-ui` 스킬. CLI·TUI 면 → `control-cli` 스킬. 프로젝트에 `verify-*` 스킬이 있으면 그 스킬과 기능 지도를 먼저 따른다. 스택 점검이 확인 방법을 정해 줬으면(예: frontend 의 `frontend-evaluator` 에이전트가 판정한다) 그것이 먼저이고, 이 스킬들은 화면을 모는 방법이다.
-- 프로젝트에 앱을 실제로 몰아 확인할 정해진 방법이 없다 → `create-verification-skill` 스킬. 만들지는 프로젝트당 한 번 착수 전 질문에 넣는다(`verify-*` 스킬이 있거나 CLAUDE.md 에 `- 검증 스킬: 안 씀`이 있으면 묻지 않는다). 기능 지도가 앱과 어긋난다 → `maintain-verification-skill` 스킬. `start` 흐름 안에서는 어긋난 기능만 고치고 작업 브랜치에 커밋한다. PR 을 따로 열지 않는다.
+- 프로젝트에 앱을 실제로 몰아 확인할 정해진 방법이 없다 → `create-verification-skill` 스킬. 기능 지도가 앱과 어긋난다 → `maintain-verification-skill` 스킬. `start` 흐름 안에서는 어긋난 기능만 고치고 작업 브랜치에 커밋한다. PR 을 따로 열지 않는다.
 - "고쳤다", "빨라졌다"는 주장 → `verify-this` 스킬.
 - 잰 숫자를 보고하거나 그 숫자로 정한다 → `benchmark-checklist` 스킬.
 - 작은데 넓게 닿아 믿기 어려운 diff → 리뷰 전에 `blast-radius` 스킬.
-- 에이전트를 띄울 때 → 지시문의 첫 줄에 `먼저 <이 스킬 폴더의 절대 경로>/references/worker.md 를 읽는다.`를 쓰고, 다음 줄을 목표로 연다. 스킬은 스스로 뜨지 않으니, 규칙이 하위 에이전트에 닿는 길은 이것뿐이다. 구현을 맡기는 에이전트에는 이 파일의 절대 경로도 줘서 원칙을 읽게 한다(절차 5단계의 "맡길 때").
-- 마무리 점검(절차 6단계) → `deslop` 스킬, 코드가 바뀌었으면 이어서 `no-comments` 스킬. 커밋마다 하지 않는다.
 - PR 을 연다 → `playbooks/opening-a-pr.md`. 절차 12단계가 PR 로 머지할 때 부른다.
 - 남는 글(항목 파일, 마지막 메시지) → `unslop` 스킬. 문서, PR 본문, 커밋 메시지 → `technical-writing` 스킬.
 - 머지 충돌 → `fix-merge-conflicts` 스킬.
@@ -121,8 +118,6 @@ metadata:
 - 수치 하나를 목표까지 거듭 끌어올린다 → `playbooks/hillclimb.md`
 
 ### 원칙
-
-적용할 때 괄호 안 이름의 스킬(`${CLAUDE_SKILL_DIR}/../<이름>/SKILL.md`)을 읽는다.
 
 **핵심**
 
@@ -157,7 +152,7 @@ metadata:
 **맡기기**
 
 - **Guard the Context Window** (`principle-guard-the-context-window`): 큰 출력, 긴 파일, 되풀이 읽기로 컨텍스트가 찰 때. 덩어리는 하위 에이전트로 보내고 요약만 남긴다.
-- **Never Block on the Human** (`principle-never-block-on-the-human`): 되돌릴 수 있는 일에 "X 해도 될까요?"를 묻고 싶을 때. 위 묻는 기준이 이 원칙이다.
+- **Never Block on the Human** (`principle-never-block-on-the-human`): 되돌릴 수 있는 일에 "X 해도 될까요?"를 묻고 싶을 때.
 
 **메타**
 

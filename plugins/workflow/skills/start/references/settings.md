@@ -27,8 +27,6 @@ workflow 플러그인의 설정 파일이다. 두 가지를 정한다: 하위 �
 | `judgment` | 판단하는 일: 구현을 맡는 에이전트, 리뷰 에이전트(`code-review`, `security-review`, 스택 리뷰어), 판정 에이전트(AC·리뷰 지적, 서베이, `frontend-evaluator`) | `opus`, 노력 `xhigh` |
 | `mechanical` | 판단이 남지 않는 일: 기계적 수정, 읽기만 하는 탐색과 조사(`Explore`, 서베이 수집) | `opus`, 노력 `high` |
 
-옛 역할 키(`session`, `implement`, `review`, `judge`, `explore`)는 읽지 않는다. 옛 기본값이 위 둘과 같아 결과는 같다. 다른 값을 적어 두었으면 `/kit-setup`을 다시 돌린다.
-
 ## 기본값의 기준
 
 pstack 의 역할별 기본값을 따른다(`cursor/plugins`의 `pstack/skills/poteto-mode/SKILL.md` Subagents 절). 코드, 글, 판단은 Opus 에 노력 `xhigh`이고, 기계적인 일은 Opus 에 `high`다.
