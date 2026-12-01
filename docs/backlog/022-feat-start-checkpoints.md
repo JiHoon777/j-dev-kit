@@ -44,9 +44,9 @@ updated_date: 2026-12-01
 - [ ] #5 "고칠 것 말하기"로 답하면 반영한 뒤 같은 지점에서 다시 보인다. 답은 항목 파일 `### 사용자가 정한 것`에 남는다. 항목 없이 할 때는 마지막 메시지에 남는다.
 - [ ] #6 항목으로 하는 일에서 "여기서 멈춤"을 골랐거나 답하기 전에 세션이 끝났으면, `/start`로 이어 갈 때 답하지 않은 확인 지점부터 다시 보인다. 이미 답한 지점은 다시 묻지 않는다.
 - [ ] #7 사용자가 "끝까지 해", "자리 비운다"고 했거나 "끝까지"를 고르면 남은 확인 지점에서 멈추지 않는다. 추천안으로 진행하고, 건너뛴 지점과 고른 안을 마지막 메시지에 모은다. 머지 질문은 그대로 묻는다.
-- [ ] #8 확인 지점은 메인 세션만 묻는다. 하위 에이전트는 설정과 상관없이 사람에게 묻지 않는다.
+- [x] #8 확인 지점은 메인 세션만 묻는다. 하위 에이전트는 설정과 상관없이 사람에게 묻지 않는다.
 - [ ] #9 `/kit-setup`은 한 번에 묻는 질문에 확인 지점을 켤지를 넣어 묻고(추천은 끄기), 고른 것을 설정 파일에 쓴다.
-- [ ] #10 확인 지점 규칙의 본문(메시지 모양, 답, 건너뛰기, 이어 가기)은 `checkpoints`를 켠 실행만 읽는다. 켜지 않은 실행이 읽는 `SKILL.md`·`procedure.md`에는 지점마다 그 규칙을 따르라는 안내만 늘어난다.
+- [x] #10 확인 지점 규칙의 본문(메시지 모양, 답, 건너뛰기, 이어 가기)은 `checkpoints`를 켠 실행만 읽는다. 켜지 않은 실행이 읽는 `SKILL.md`·`procedure.md`에는 지점마다 그 규칙을 따르라는 안내만 늘어난다.
 
 <!-- AC:END -->
 
@@ -54,8 +54,8 @@ updated_date: 2026-12-01
 
 <!-- DOD:BEGIN -->
 
-- [ ] #1 `claude plugin validate . && bash scripts/check-repo-rules.sh` 통과
-- [ ] #2 `plugin.json` `version`을 올리고, README 두 개와 `marketplace.json` 설명을 맞췄다
+- [x] #1 `claude plugin validate . && bash scripts/check-repo-rules.sh` 통과
+- [x] #2 `plugin.json` `version`을 올리고, README 두 개와 `marketplace.json` 설명을 맞췄다
 
 <!-- DOD:END -->
 
@@ -118,5 +118,20 @@ updated_date: 2026-12-01
 - 버전은 0.23.0(새 기능이라 minor) — 앞선 feat 커밋 `ab318e8`이 0.22.0 으로 올린 선례 — 틀려도 숫자만 다르다
 - 플러그인 설명에 "켠 확인 지점"을 짧게 더한다 — 저장소 규칙(README·marketplace 설명 맞추기). 지금 문구 "asking only about irreversible or outward actions and product decisions"가 켰을 때는 틀린다 — 틀려도 설명 한 줄이다
 - eval(`start-plan-real`)은 돌리지 않는다 — CLAUDE.md `## eval`: 작업 범위의 사례만. 이 사례의 fixture 에는 `checkpoints`가 없어 `checkpoints.md`를 읽지 않고, 절차에 는 줄은 모두 "켰으면"으로 시작한다 — 틀리면 3단계 7 의 문구 변화가 계획 질문에 주는 영향을 못 잡는다. 마지막 메시지에 올린다
+
+### 정리
+
+- `deslop`: 걷어 낼 것 없음. 바뀐 것은 마크다운과 `check-repo-rules.sh`의 숫자 하나다. 더한 줄의 줄표는 원래 있던 기록 형식(`정한 것 — 이유 — 틀렸을 때 비용`)뿐이다.
+- `no-comments`: 건너뜀. 코드 주석을 더하지 않았다.
+
+### AC 판정
+
+- #8 통과 — 실행으로 확인 — `git diff main...HEAD --stat -- .../worker.md` 출력 0줄(바뀌지 않음), `worker.md:11` "사람에게 질문을 보이는 도구를 부르지 않는다", `checkpoints.md:5` "확인 지점은 메인 세션만 지킨다"
+- #10 통과 — 실행으로 확인 — `grep -c "고칠 것 말하기\|여기서 멈춤\|: 기다림\`\|건너뜀,"`이 `SKILL.md`·`procedure.md` 모두 0. 두 파일에 더한 줄은 "켰으면"·"비어 있지 않으면"으로 시작하는 안내와 `checkpoints.md`를 가리키는 줄뿐이다(`git diff main...HEAD -U0`)
+
+### 검증
+
+- 2026-12-01 `afb289c`: `claude plugin validate .` 통과, `bash scripts/check-repo-rules.sh` 통과(짝 테스트 `scripts/test-check-repo-rules.sh` 통과 포함)
+- `procedure.md` 37083 B → 37638 B, `SKILL.md` 15926 B → 16340 B. `PROCEDURE_MAX_BYTES`를 37638 로 올렸다
 
 ## Final Summary
