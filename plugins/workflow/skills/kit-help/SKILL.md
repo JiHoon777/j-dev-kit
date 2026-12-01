@@ -37,7 +37,7 @@ workflow 플러그인에 대한 질문에 답하고, 사용자가 그대로 보�
 | 증상 | 해결 |
 | --- | --- |
 | `/start`, `/backlog`가 안 불린다 | `claude plugin list`에서 workflow 의 판과 상태를 본다. 옛 판이거나 "failed to load"면 `claude plugin marketplace update j-dev-kit`, 그다음 프로젝트 폴더에서 `claude plugin update workflow@j-dev-kit --scope project` |
-| 너무 자주 묻는다 | 켜 둔 확인 지점이면 `/kit-setup`에서 끈다. 묻는 기준 다섯 밖의 질문이면 "묻지 말고 정해서 적어"라고 한다. 되풀이되면 `start` SKILL.md 의 묻는 기준을 고칠 일이다 |
+| 너무 자주 묻는다 | 켜 둔 확인 지점이면 `/kit-setup`에서 끈다. 이미 진행 중인 워크트리는 자기 설정 사본을 쓰니, 그 항목에서는 "끝까지 해"라고 한다. 묻는 기준 다섯 밖의 질문이면 "묻지 말고 정해서 적어"라고 한다. 되풀이되면 `start` SKILL.md 의 묻는 기준을 고칠 일이다 |
 | 머지 방식을 매번 묻는다 | `/kit-setup`에서 머지 방식을 정한다 |
 | 자리를 비우는 동안 멈추지 않게 하고 싶다 | "끝까지 해"라고 한다. 머지와 되돌릴 수 없는 일만 묻는다 |
 | 계획을 보고 싶다 | "계획 보자"고 하면 보여 주고 기다린다 |
