@@ -46,7 +46,7 @@ updated_date: 2026-12-01
 - [x] #7 사용자가 "끝까지 해", "자리 비운다"고 했거나 "끝까지"를 고르면 남은 확인 지점에서 멈추지 않는다. 추천안으로 진행하고, 건너뛴 지점과 고른 안을 마지막 메시지에 모은다. 머지 질문은 그대로 묻는다.
 - [x] #8 확인 지점은 메인 세션만 묻는다. 하위 에이전트는 설정과 상관없이 사람에게 묻지 않는다.
 - [x] #9 `/kit-setup`은 한 번에 묻는 질문에 확인 지점을 켤지를 넣어 묻고(추천은 끄기), 고른 것을 설정 파일에 쓴다.
-- [ ] #10 확인 지점 규칙의 본문(메시지 모양, 답, 건너뛰기, 이어 가기)은 `checkpoints`를 켠 실행만 읽는다. 켜지 않은 실행이 읽는 `SKILL.md`·`procedure.md`에는 지점마다 그 규칙을 따르라는 안내만 늘어난다.
+- [x] #10 확인 지점 규칙의 본문(메시지 모양, 답, 건너뛰기, 이어 가기)은 `checkpoints`를 켠 실행만 읽는다. 켜지 않은 실행이 읽는 `SKILL.md`·`procedure.md`에는 지점마다 그 규칙을 따르라는 안내만 늘어난다.
 
 <!-- AC:END -->
 
@@ -132,18 +132,18 @@ updated_date: 2026-12-01
 
 ### AC 판정
 
-3차 판정(2026-12-01, `cbcf7c4`). 1차에서 #1·#3·#6, 2차에서 #6·#10 이 실패했다.
+줄인 판 판정(2026-12-01, `d534a33`). 앞선 판정(1차 #1·#3·#6 실패, 2차 #6·#10 실패, 3차 #10 확인 못 함)은 `### 리뷰`에 있다.
 
-- #1 통과 — 읽기만 함 — `SKILL.md`·`procedure.md`에 더한 12줄이 모두 "켰으면"이나 "`기다림`이 있으면"에 묶여 있다(`SKILL.md:35,51,67`, `procedure.md:55,85,87,108,121,136,178,184,199`)
-- #2 통과 — 읽기만 함 — `checkpoints.md:9-16,53-58`, `settings.md:72-75`, `SKILL.md:35`
-- #3 통과 — 읽기만 함 — `checkpoints.md:11-14,17-18`, `procedure.md:85,107-108,121,136,178,184`
-- #4 통과 — 읽기만 함 — `checkpoints.md:9-14,19-20,26-32`, `procedure.md:87,178`
-- #5 통과 — 읽기만 함 — `checkpoints.md:29,56`
-- #6 통과 — 읽기만 함 — 메시지 전에 `기다림` 줄과 내용을 커밋한다(`checkpoints.md:25`), "여기서 멈춤"은 `기다림`을 둔다(`:31,33`), 이어 가기는 `procedure.md:55`·`SKILL.md:35`에서 `checkpoints.md:46-51`로 간다
-- #7 통과 — 읽기만 함 — `SKILL.md:67`, `checkpoints.md:30,37-42`, `procedure.md:199`
-- #8 통과 — 실행으로 확인 — `git diff main...HEAD --stat -- .../worker.md` 출력 0줄, `worker.md:11`, `checkpoints.md:5`
-- #9 통과 — 읽기만 함 — `kit-setup/SKILL.md:15,19,36,41,45-47,84`
-- #10 확인 못 함(사람이 정할 것) — 뒤 문장은 실행으로 확인(더한 12줄은 안내뿐, 규칙 본문 낱말 grep 0건). 앞 문장 "켠 실행만 읽는다"는 지금 설계(껐어도 `기다림` 줄이 있으면 읽는다, `checkpoints.md:46`)와 글자로는 부딪힌다. 되돌리면 1차 또는 2차 실패가 돌아온다
+- #1 통과 — 읽기만 함 — `SKILL.md`·`procedure.md`에 더한 줄이 모두 "켰으면"·"비어 있지 않으면"에 묶여 있다(`SKILL.md:35,51`, `procedure.md:55,87,108,121,136,178`)
+- #2 통과 — 읽기만 함 — `checkpoints.md:3,14,35-37`, `settings.md:7-8,74`
+- #3 통과 — 읽기만 함 — `checkpoints.md:9-12`, `procedure.md:108,121,136,178`
+- #4 통과 — 읽기만 함 — `checkpoints.md:9-12,15,20-24`, `procedure.md:87,178`
+- #5 통과 — 읽기만 함 — `checkpoints.md:22,25`
+- #6 통과 — 읽기만 함 — `checkpoints.md:19,24-25,33`, `procedure.md:55`
+- #7 통과 — 읽기만 함 — `checkpoints.md:23,29`, `SKILL.md:67`, `procedure.md:199`
+- #8 통과 — 실행으로 확인 — `git diff main...HEAD --stat -- .../worker.md` 0줄, `worker.md:11`, `checkpoints.md:3`
+- #9 통과 — 읽기만 함 — `kit-setup/SKILL.md:15,36,45-47,84`
+- #10 통과 — 읽기만 함(grep 보조) — `checkpoints.md`를 읽게 하는 곳은 모두 켰을 때만(`SKILL.md:35`, `settings.md:75`, `procedure.md:55`). 규칙 본문 낱말은 `SKILL.md`·`procedure.md`에 `procedure.md:55`의 조건 하나뿐
 
 ### 리뷰 준비
 
