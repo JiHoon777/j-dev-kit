@@ -32,7 +32,7 @@ metadata:
 
 머지 방식은 CLAUDE.md 가 아니라 설정 파일의 `merge`에서 읽는다(`${CLAUDE_SKILL_DIR}/references/settings.md`). 없으면 마지막 메시지에서 묻는다.
 
-확인 지점은 같은 설정 파일의 `checkpoints`에서 읽는다. 목록이 비어 있지 않으면 `${CLAUDE_SKILL_DIR}/references/checkpoints.md`를 Read 도구로 끝까지 읽고 따른다. 키가 없거나 빈 목록이면 읽지 않는다.
+확인 지점은 같은 설정 파일의 `checkpoints`에서 읽는다. 시작할 때 `settings.md`의 "설정 파일"과 "확인 지점" 절을 읽고 두 파일에서 값을 정한다. 목록이 비어 있지 않으면 `${CLAUDE_SKILL_DIR}/references/checkpoints.md`를 Read 도구로 끝까지 읽고 따른다. 키가 없거나 빈 목록이면 읽지 않는다.
 
 프로젝트 CLAUDE.md 의 규칙이 이 스킬보다 우선한다.
 
