@@ -58,7 +58,7 @@ claude plugin install workflow@j-dev-kit --scope project
 /kit-setup
 ```
 
-역할마다 쓸 모델과 노력, 머지 방식을 묻고 `.claude/workflow.json`에 쓴다. 프로젝트 CLAUDE.md 에 작업 설정이 없으면 찾아서 넣을지 묻는다. 직접 적어도 된다. 프로젝트의 스택을 보고 맞는 공식 스킬과 플러그인("있으면 좋은 플러그인")을 묻지 않고 설치한다. 깔지 않을 것은 CLAUDE.md `## 작업 설정`에 `- 공식 스킬 설치 안 함: <이름>`으로 적는다. 이름은 `frontend-design`, `chrome-devtools-mcp`, `modern-web-guidance`, `typescript-lsp`, `svelte`, `react`, `react-router`, `supabase`다. 설치는 여기서만 한다. `/start`는 깔지 않는다. Svelte, React, React Router, Supabase 의 공식 스킬이 빠졌으면 알려 주기만 한다.
+역할마다 쓸 모델과 노력, 머지 방식, 확인 지점을 묻고 `.claude/workflow.json`에 쓴다. 프로젝트 CLAUDE.md 에 작업 설정이 없으면 찾아서 넣을지 묻는다. 직접 적어도 된다. 프로젝트의 스택을 보고 맞는 공식 스킬과 플러그인("있으면 좋은 플러그인")을 묻지 않고 설치한다. 깔지 않을 것은 CLAUDE.md `## 작업 설정`에 `- 공식 스킬 설치 안 함: <이름>`으로 적는다. 이름은 `frontend-design`, `chrome-devtools-mcp`, `modern-web-guidance`, `typescript-lsp`, `svelte`, `react`, `react-router`, `supabase`다. 설치는 여기서만 한다. `/start`는 깔지 않는다. Svelte, React, React Router, Supabase 의 공식 스킬이 빠졌으면 알려 주기만 한다.
 
 ```markdown
 ## 작업 설정
@@ -88,7 +88,7 @@ claude plugin install workflow@j-dev-kit --scope project
 /backlog --survey 자주 나는 오류 줄이기 logs/  # 저장소와 바깥을 조사해 항목 후보를 보고서로
 ```
 
-- **묻는 것:** 다섯 가지만 묻는다. 되돌릴 수 없거나 밖으로 나가는 일(머지, 기준·배포 브랜치 푸시, 삭제, 원격 DB, 배포), 프로젝트 밖이나 공유 설정을 바꾸는 일(CLAUDE.md), 코드나 실행으로 정할 수 없는 제품·취향 결정, 무엇을 할지 고르기, 작업을 잃을 수 있는 상태. 나머지는 정하고 항목 파일에 `정한 것 — 이유 — 틀렸을 때 비용`으로 적는다. 계획 승인은 받지 않는다. "계획을 보자"고 하면 보여 주고 기다린다.
+- **묻는 것:** 다섯 가지만 묻는다. 되돌릴 수 없거나 밖으로 나가는 일(머지, 기준·배포 브랜치 푸시, 삭제, 원격 DB, 배포), 프로젝트 밖이나 공유 설정을 바꾸는 일(CLAUDE.md), 코드나 실행으로 정할 수 없는 제품·취향 결정, 무엇을 할지 고르기, 작업을 잃을 수 있는 상태. 나머지는 정하고 항목 파일에 `정한 것 — 이유 — 틀렸을 때 비용`으로 적는다. 계획 승인은 받지 않는다. "계획을 보자"고 하면 보여 주고 기다린다. 설정에서 확인 지점을 켜면 그 지점에서도 멈춘다(아래 "확인 지점 설정").
 - **세션:** `/backlog`와 `/start`는 부른 세션에서 한다. 하위 세션을 띄우지 않는다. `/start`는 기준 브랜치를 pull 해 최신으로 맞춘 뒤 거기서 딴 새 워크트리(`w/<항목>` 브랜치)로 옮겨 일한다.
 - **/start <할 일>:** 백로그 항목이 아닌 말을 주면 항목을 만들지 않고 이 세션에서 바로 한다. 첫 메시지에서 목표, 가장 작은 변경, 끝났다고 볼 조건을 되짚고 진행한다. 검증과 마지막 메시지는 같고, 리뷰는 크기에 맞춘다.
 - **/backlog:** 항목 초안의 Acceptance Criteria 전문을 보여 주고 승인받는다. 구현 전에 사람이 확인하는 유일한 계약이다.
@@ -96,10 +96,11 @@ claude plugin install workflow@j-dev-kit --scope project
 - **/start:** 기준선 검증 → 스택 점검 → 목표 되짚기와 플레이북 고르기 → 착수 전 질문(있을 때만 한 번) → 구현 → 정리(deslop, 마무리 때 한 번) → 검증 → 리뷰(`code-review`, 필요하면 `security-review`와 스택 리뷰어) → 판정 에이전트 하나가 AC 와 리뷰 지적을 함께 판정 → 타당한 🔴·🟡 는 묻지 않고 고침 → 마지막 메시지 하나 → 머지. 이미 있는 작업 브랜치에서 부르면 남은 단계부터 이어 간다.
 - **마지막 메시지:** 남은 결정을 한 번에 묻는다. 사람이 정할 지적, "나중" 후보, 머지 방식. 결정마다 추천, 근거, 위험이 붙는다. 기준 브랜치 푸시는 요청할 때만 한다.
 - **판정:** Acceptance Criteria 는 명령 출력이나 구현 세션이 아닌 판정 에이전트가 확인한 것만 체크한다. 통과마다 실행으로 확인 / 테스트로 확인 / 읽기만 함 가운데 하나를 붙이고, 마지막 메시지가 읽기만 한 통과의 개수를 알린다. 같은 AC 가 세 번 고쳐도 실패하면 멈추고 넘긴다. 고친 코드 없이도 통과하는 새 테스트는 🟡 로 지적한다.
-- **끝까지 하기:** "끝까지 해", "자리 비운다"고 하면 멈추지 않는다. 머지와 되돌릴 수 없는 일만 묻고, 나머지 질문은 추천안으로 정해 마지막 메시지에 모은다.
+- **끝까지 하기:** "끝까지 해", "자리 비운다"고 하면 멈추지 않는다. 머지와 되돌릴 수 없는 일만 묻고, 나머지 질문과 켠 확인 지점은 추천안으로 정해 마지막 메시지에 모은다.
 - **하위 에이전트 규칙:** 에이전트를 띄울 때마다 지시문 첫 줄에서 규칙 파일(`start/references/worker.md`)을 읽게 한다. 지시문의 기준이 전부이고, 사람에게 묻지 않고, 고른 것과 이유를 보고한다.
 - **원칙, 스킬, 플레이북:** `start` 스킬에 "언제 → 무엇" 색인이 있고, 본문은 스킬마다 따로 있어 쓸 때 읽는다. 스스로 뜨지는 않고, `/architect`, `/how`, `/deslop`처럼 직접 부를 수 있다. 원칙 24개, 스킬 16개(architect, figure-it-out, blast-radius, how, why, 검증 스킬 만들기, control-ui, deslop, no-comments 등), 플레이북 8개(investigation, feature, bug-fix, refactoring, prototype, perf-issue, hillclimb, opening-a-pr)다. 맞는 플레이북이 없는 항목은 figure-it-out 이 그 일에 맞는 단계를 짠다. [pstack](https://github.com/cursor/plugins/tree/main/pstack)과 [cursor-team-kit](https://github.com/cursor/plugins/tree/main/cursor-team-kit)에서 가져왔다.
 - **머지 방식 설정:** `.claude/workflow.json`(프로젝트)이나 `~/.claude/workflow.json`(사용자)의 `merge`에 적는다. `local`은 로컬에서 기준 브랜치에 머지하고 푸시한다. `pr`은 기준 브랜치를 대상으로 PR 을 만든다. `/kit-setup`이 물어서 써 준다. 정해 두면 `/start`는 마지막에 방식을 묻지 않고 그 방식으로 머지할지만 묻는다. 없으면 방식을 묻는다.
+- **확인 지점 설정:** 같은 파일의 `checkpoints`에 `/start`가 멈춰 확인받을 지점을 적는다(예: `["plan", "review"]`). `plan`은 계획을 쓴 뒤 구현 전, `implement`는 구현과 검증을 마친 뒤 리뷰 전, `review`는 리뷰 지적을 판정한 뒤 고치기 전(고칠 지적이 있을 때만), `decisions`는 틀렸을 때 비용이 큰 것을 정하기 직전이다. 멈추면 진행 / 고칠 것 말하기 / 끝까지 / 여기서 멈춤 중에서 답한다. 여기서 멈추면 `/start`로 이어 갈 때 그 지점부터 다시 보인다. 키가 없거나 빈 목록이면 지금처럼 착수 전 질문과 마지막 메시지에서만 멈춘다. 프로젝트 파일에 키가 있으면 그것을, 없으면 사용자 파일을 쓴다. `/kit-setup`이 물어서 써 준다.
 - **모델 설정:** 하위 에이전트가 쓸 모델과 노력을 역할 둘(`judgment`: 구현·리뷰·판정, `mechanical`: 기계적 수정·탐색)마다 `.claude/workflow.json`(프로젝트)이나 `~/.claude/workflow.json`(사용자)에 적는다. `/kit-setup`이 물어서 써 준다. 없으면 pstack 과 같은 기본값이다. 둘 다 Opus 이고, `judgment`는 노력 `xhigh`, `mechanical`은 `high`다. Fable 은 그 일에 지목했거나 Opus 가 같은 지시문으로 두 번 실패했을 때만 쓴다. 메인 세션의 모델은 Claude Code 설정의 `model`·`effortLevel`이 정하고, `/kit-setup`이 그 키도 써 줄 수 있다.
 - **/kit-help:** 무엇을 언제 쓰는지 묻는다. 답과 보낼 명령 한 줄을 주고, 일은 시작하지 않는다.
 
@@ -159,7 +160,7 @@ claude plugin update workflow@j-dev-kit --scope project
 
 ```
 plugins/workflow/skills/backlog/    SKILL.md + references/survey.md + scripts/next-number.sh
-plugins/workflow/skills/start/      SKILL.md(묻는 기준, 색인) + references/procedure.md, settings.md, worker.md + playbooks/(8개) + scripts/make-worktree.sh, branch-state.sh, pick-port.sh, base-tests.sh
+plugins/workflow/skills/start/      SKILL.md(묻는 기준, 색인) + references/procedure.md, settings.md, checkpoints.md, worker.md + playbooks/(8개) + scripts/make-worktree.sh, branch-state.sh, pick-port.sh, base-tests.sh
 plugins/workflow/skills/<스킬>/     색인이 가리키는 스킬 16개(architect, how, why, deslop 등). 직접 부를 수도 있다(`/architect`)
 plugins/workflow/skills/principle-*/  원칙 24개
 plugins/workflow/THIRD_PARTY_NOTICES.md  가져온 글의 저작권 고지(pstack, cursor-team-kit)

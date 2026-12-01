@@ -1,6 +1,6 @@
 {
   "name": "workflow",
-  "description": "Backlog-driven work loop for Claude Code. /backlog writes one backlog item and gets its acceptance criteria approved (--survey researches the repository and the outside first). /start takes one item, or a task described on the spot, from plan to merge in a fresh worktree, asking only about irreversible or outward actions and product decisions; see the README for the full flow.",
+  "description": "Backlog-driven work loop for Claude Code. /backlog writes one backlog item and gets its acceptance criteria approved (--survey researches the repository and the outside first). /start takes one item, or a task described on the spot, from plan to merge in a fresh worktree, asking only about irreversible or outward actions, product decisions, and any checkpoints you turn on; see the README for the full flow.",
   "version": "0.23.0",
   "author": {
     "name": "JiHoon777"
