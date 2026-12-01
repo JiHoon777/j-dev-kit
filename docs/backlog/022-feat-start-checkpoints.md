@@ -1,7 +1,7 @@
 ---
 id: '022'
 title: start 에 설정으로 켜는 확인 지점을 둔다
-status: To Do
+status: In Progress
 labels: [feat]
 priority: medium
 dependencies: []
@@ -61,6 +61,62 @@ updated_date: 2026-12-01
 
 ## Implementation Plan
 
+**무엇을 하나:** 확인 지점 규칙 본문을 새 파일 `start/references/checkpoints.md` 하나에 두고, `checkpoints`가 비어 있지 않을 때만 읽게 한다. `SKILL.md`·`procedure.md`에는 그 파일을 읽으라는 안내와 지점마다 한 줄만 넣는다. 설정 설명, `kit-setup`, `kit-help`, README 두 개, 버전을 맞춘다. 빼는 것: eval 사례, 021 명령 지도.
+
+**플레이북:** `feature.md`. 모양은 `architect` 스킬로 두 안을 견줬다.
+
+| 안 | 모양 | 고르지 않은/고른 이유 |
+| --- | --- | --- |
+| A | 규칙을 `procedure.md` 각 단계에 바로 쓴다 | 켜지 않은 실행도 규칙 본문을 읽는다(AC #10 위반). 규칙이 다섯 곳에 흩어져 주인이 여럿이 된다 |
+| B (고름) | 규칙 본문은 `checkpoints.md` 하나, 절차에는 지점 이름과 그 파일을 가리키는 한 줄 | 규칙의 주인이 하나다. 끈 실행이 읽는 글은 안내 줄만 는다 |
+
+**처리량 점검**
+
+- 먼저 막는 단계: `checkpoints.md`가 지점 이름, 답, 기록 형식을 정한다. 다른 파일이 이것을 가리키니 먼저 쓴다.
+- 독립된 작업 줄기: README 두 개와 `kit-setup`은 서로 겹치지 않지만, 모두 `checkpoints.md`의 낱말을 따라야 한다.
+- 함께 쓰는 바뀌는 상태: 없다.
+- 가장 작게 나누기: 한 명(이 세션)이 쓴다. 마크다운 몇 줄씩이고, 파일마다 같은 이름과 낱말을 써야 해서 나누면 맞추는 비용이 더 든다.
+
+**도구와 단계:** 이 일은 에이전트 스킬 문서 작성이다. 도구는 `claude plugin validate .`, `scripts/check-repo-rules.sh`(크기 상한, 없는 이름, 설명 일치, 버전), `grep`으로 낱말 확인. 설치할 것 없음.
+
+**바꿀 파일과 순서** (단위마다 검증하고 커밋한다)
+
+1. `start/references/checkpoints.md`(새 파일): 지점 넷의 멈추는 때와 보여 줄 것, 모르는 이름, 메시지와 답 넷, 기록(`### 확인 지점`), 건너뛰기, 이어 가기, 항목 없이 할 때, 맡길 때(`decisions`면 큰 결정은 정하지 말고 돌아오게). `start/references/settings.md`: `checkpoints` 키, 값, 우선순위(프로젝트 키가 있으면 빈 목록도 그것), 기본 없음.
+2. `start/SKILL.md`: 2절에 "`checkpoints`가 비어 있지 않으면 `checkpoints.md`를 읽는다", 묻는 기준에 여섯째(켠 확인 지점, `/start`만), "끝까지 해" 줄에 확인 지점. `start/references/procedure.md`: 1단계 이어 가기 맨 위, 3단계 7(착수 전 질문을 plan 메시지에 합침), 4단계 끝(plan), 5단계(decisions), 6단계 끝(implement), 9단계(review), 10단계(건너뛴 지점). `scripts/check-repo-rules.sh`의 `PROCEDURE_MAX_BYTES`를 늘어난 만큼 올린다.
+3. `kit-setup/SKILL.md`: 1단계 읽기, 2단계 질문(끄기 추천 / `plan`만 / 골라 켜기), 3단계 값 확인, 6단계 알리기. `kit-help/SKILL.md`: 표에 한 줄.
+4. `README.md`·`README.en.md`: 묻는 것, 확인 지점 설정, `/kit-setup`, 파일 목록. `plugin.json` `version` 0.22.1 → 0.23.0, `plugin.json`·`marketplace.json` 플러그인 설명.
+
+**먼저 쓸 테스트:** 없다. 마크다운 절차만 바뀌어 싸고 분명한 테스트 길이 없다. 대신 검증 명령과 `grep` 확인을 쓴다. `check-repo-rules.sh`의 상한 숫자만 바뀌고, 짝 테스트(`scripts/test-check-repo-rules.sh`)는 상한을 스크립트에서 읽으니 검사 7 이 그대로 돌린다.
+
+**성공 기준**
+
+| AC | 확인 |
+| --- | --- |
+| #1 | `checkpoints.md`를 읽는 조건이 "목록이 비어 있지 않을 때"뿐인지, 절차의 안내 줄이 모두 "켰으면"으로 시작하는지 grep. 판정 에이전트 |
+| #2 | `settings.md`의 우선순위·모르는 이름, `checkpoints.md`의 항목 없이 할 때. 판정 에이전트 |
+| #3 | 절차의 네 안내 줄 위치(4단계 끝, 5단계, 6단계 끝, 9단계)와 `checkpoints.md`의 표. 판정 에이전트 |
+| #4 | `checkpoints.md`의 메시지와 답 절, 3단계 7 의 합치기 줄. 판정 에이전트 |
+| #5, #6 | `checkpoints.md`의 기록·이어 가기 절, 절차 1단계 이어 가기 첫 줄. 판정 에이전트 |
+| #7 | `SKILL.md` "끝까지 해" 줄, `checkpoints.md` 건너뛰기, 10단계 줄. 판정 에이전트 |
+| #8 | `worker.md`가 바뀌지 않음(`git diff --stat`), `checkpoints.md`의 맡길 때 절. 실행으로 확인 + 판정 |
+| #9 | `kit-setup` 2·3·6단계. 판정 에이전트 |
+| #10 | `git diff main -- SKILL.md procedure.md`에 규칙 본문(답 넷, 기록 형식)이 없고 안내 줄만 있는지. 실행으로 확인 + 판정 |
+
+**정한 것**은 아래 `### 정한 것`에 있다.
+
 ## Implementation Notes
+
+### Baseline
+
+- `claude plugin validate . && bash scripts/check-repo-rules.sh` 통과 (2026-12-01, `844fb07`)
+
+### 정한 것
+
+- 규칙 본문을 `checkpoints.md` 한 파일에 두고 켰을 때만 읽는다 — `architect` 스킬로 두 안을 견줌, AC #10, `principle-guard-the-context-window` — 틀리면 지점 안내와 본문 사이를 오가며 읽어야 해서 지점 하나를 놓칠 수 있다. 리뷰가 지점마다 안내 줄을 본다
+- 한 명이 쓴다(맡기지 않는다) — `feature.md` 처리량 점검: 같은 낱말을 여러 파일에 맞춰야 한다 — 틀리면 느릴 뿐이다
+- `decisions`를 켜고 구현을 맡기면 지시문에 "틀렸을 때 비용이 큰 결정은 정하지 말고 돌아온다"를 넣는다 — AC #8(하위 에이전트는 묻지 않는다)을 지키면서 `decisions`가 맡긴 일에서도 돌게 하려고 — 틀리면 맡긴 에이전트가 자주 돌아와 느려진다
+- 버전은 0.23.0(새 기능이라 minor) — 앞선 feat 커밋 `ab318e8`이 0.22.0 으로 올린 선례 — 틀려도 숫자만 다르다
+- 플러그인 설명에 "켠 확인 지점"을 짧게 더한다 — 저장소 규칙(README·marketplace 설명 맞추기). 지금 문구 "asking only about irreversible or outward actions and product decisions"가 켰을 때는 틀린다 — 틀려도 설명 한 줄이다
+- eval(`start-plan-real`)은 돌리지 않는다 — CLAUDE.md `## eval`: 작업 범위의 사례만. 이 사례의 fixture 에는 `checkpoints`가 없어 `checkpoints.md`를 읽지 않고, 절차에 는 줄은 모두 "켰으면"으로 시작한다 — 틀리면 3단계 7 의 문구 변화가 계획 질문에 주는 영향을 못 잡는다. 마지막 메시지에 올린다
 
 ## Final Summary
