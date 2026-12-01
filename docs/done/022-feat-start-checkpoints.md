@@ -1,7 +1,7 @@
 ---
 id: '022'
 title: start 에 설정으로 켜는 확인 지점을 둔다
-status: In Progress
+status: Done
 labels: [feat]
 priority: medium
 dependencies: []
@@ -228,9 +228,19 @@ AC #1, #3, #6 이 1차 판정에서 실패해 8단계 리뷰부터 다시 돈다
 
 줄임(2026-12-01, 사용자 지시): 세 번의 리뷰에서 덧붙인 드문 경우 처리를 뺐다. `checkpoints.md`는 지점 넷, 멈출 때, 건너뛰기, 이어 가기, 항목 없이 할 때만 남겼다(약 3 KB). 뺀 것: 끈 뒤 남은 `기다림` 처리, DoD 체크 풀기, 9단계 `decisions`·맡길 때·3단계 5 안내, "답함" 표시, review 줄 아래 10단계 재료, 워크트리 설정 사본 안내, `kit-setup` 4문항 나누기·쓰는 파일 값·프로젝트 우선 알림, `backlog`의 review "나중" 예외. `procedure.md` 37736 B, `PROCEDURE_MAX_BYTES`를 같은 값으로 내렸다.
 
+### 머지
+
+- 2026-12-01 사용자: "머지하고 푸시해". 로컬에서 `main`에 머지하고 푸시한다(`merge: local`).
+
 ### 검증
 
 - 2026-12-01 `afb289c`: `claude plugin validate .` 통과, `bash scripts/check-repo-rules.sh` 통과(짝 테스트 `scripts/test-check-repo-rules.sh` 통과 포함)
 - `procedure.md` 37083 B 에서 3차 수정 뒤 38078 B. `PROCEDURE_MAX_BYTES`를 같은 값으로 맞췄다(이유는 커밋 `fbb3141`, `6ca8e8c`, `cbcf7c4`, `2158719`의 메시지)
 
 ## Final Summary
+
+- 바뀐 것: `.claude/workflow.json`의 `checkpoints`에 적은 지점(`plan`, `implement`, `review`, `decisions`)에서만 `/start`가 멈춰 확인받는다. 규칙은 켰을 때만 읽는 새 파일 `start/references/checkpoints.md`(37줄)에 두고, `SKILL.md`·`procedure.md`에는 "켰으면" 안내만 더했다. 켜지 않으면 동작은 그대로다. `settings.md`에 키를, `kit-setup`에 켤지 묻는 질문 하나를, `kit-help`·README 두 개에 쓰는 법을 더했다. 0.23.0.
+- 리뷰에서 고친 것: 세 번의 리뷰에서 🔴 7, 🟡 19 와 고친 뒤 판정이 찾은 빈틈을 고쳤다. 그 가운데 드문 경우(세션 끊김, 켰다 끄기 등) 처리는 사용자 지시로 뒤에 모두 걷어 냈다.
+- 미룬 것: 없음.
+- 그대로 둔 지적과 이유: ⚪ 14건(사소함), 기존 문제 8건(이 변경 전부터 있음). 마지막 머지 전 결정 여섯(AC #10 문구, 계획에서 바꾸면 AC 고치기, review 에 실패 AC, "끝까지" 범위, "끝까지" 기억, 이어 가기 버그 항목)은 사용자가 모두 필요 없다고 했다.
+- 사용자가 바로잡은 것: "추천만 해서 부풀어진다", "필요한 것만 넣어"라고 해 드문 경우 처리를 뺐다. 의견을 작업 지시로 읽고 작업을 시작한 것을 "내가 작업하라고 했어?"라고 바로잡았다.
