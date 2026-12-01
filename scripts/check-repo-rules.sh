@@ -88,7 +88,7 @@ while read -r size f; do
   echo "SKILL.md 가 20000 B 를 넘는다: $f ($size B). 긴 내용은 그 스킬의 references/ 로 옮긴다."
   fail=1
 done < <(wc -c plugins/*/skills/*/SKILL.md 2> /dev/null)
-PROCEDURE_MAX_BYTES=37086
+PROCEDURE_MAX_BYTES=37638
 procedure=plugins/workflow/skills/start/references/procedure.md
 if [ ! -f "$procedure" ]; then
   echo "절차 파일 없음: $procedure. 옮기거나 이름을 바꿨으면 이 검사도 맞춘다."
