@@ -1,7 +1,7 @@
 ---
 id: '023'
 title: 플러그인 파일 읽기를 세션 기록으로 센다
-status: To Do
+status: In Progress
 labels: [fix]
 priority: high
 dependencies: []
@@ -51,11 +51,54 @@ updated_date: 2026-12-03
 
 ## Implementation Plan
 
-만들 때는 비워 둔다. `/start`가 계획을 적는다.
+**무엇을 하나:** 세션 기록(`~/.claude/projects/**/*.jsonl`)에서 workflow 플러그인 설치본의 `skills/` 파일을 읽은 도구 호출을 세는 스크립트 `scripts/count-reads.sh`와 그 시나리오 테스트를 두고, 고장 난 사용 기록 훅을 지운다. 019 의 AC 를 이 스크립트에 맞춘다. 이번에 빼는 것: 무엇을 지울지 정하기(019), 에이전트 정의(`agents/*.md`) 읽기, `cd` 뒤 상대 경로 읽기.
+
+**플레이북:** `playbooks/bug-fix.md`. 재현은 3단계에서 했다(아래 Baseline 의 재현). 원인은 훅 설계다: `hooks.json`의 matcher 가 `Read|Skill`이라 Bash 읽기와 사용자가 친 슬래시 명령을 볼 수 없다. 실패하는 테스트를 먼저 커밋하고 그 위에 스크립트를 올린다.
+
+**도구와 단계:** bash 가 받고 perl(`JSON::PP`, macOS 기본 perl 에 있다)이 센다. `check-repo-rules.sh`가 이미 perl 을 쓴다. 줄마다 JSON 을 풀기 전에 `/plugins/cache/`나 `Base directory for this skill`이 든 줄만 고른다(기록이 크다. 12-01 이후 267MB).
+
+**셀 것 (데이터 모양):** 읽기 하나 = (도구 호출 id 또는 기록 uuid, 시각, cwd, 브랜치, 플러그인 파일 `skills/...`).
+- Read 도구의 `file_path`
+- Bash `command` 안의 `cat`·`head`·`tail`·`sed`·`awk`·`nl`·`less`·`more` 인자. 한 명령 안의 `이름=값`, `export 이름=값`, `for 이름 in ...` 을 풀어 `$이름`·`${이름}`을 바꾼다. 작은따옴표 안은 풀지 않는다. 히어독 본문과 리다이렉트 대상은 인자가 아니다. `bash`·`ls`·`wc`·`grep`·`echo` 같은 다른 명령의 인자는 세지 않는다.
+- 스킬 불러오기: `Base directory for this skill: <경로>` 로 시작하는 메타 기록 → `skills/<이름>/SKILL.md`. Skill 도구와 사용자가 친 `/start` 둘 다 이것을 남긴다.
+- 플러그인 파일: 경로의 `.`·`..`를 접은 뒤 `/plugins/cache/<마켓>/workflow/<판>/skills/...` 꼴. 판이 달라도 같은 파일이다. 저장소의 `plugins/workflow/` 원본을 읽은 것(플러그인 개발)은 세지 않는다.
+- 하위 에이전트 기록(`<세션>/subagents/*.jsonl`)도 읽는다. 같은 세션 기록이 두 폴더에 있을 수 있어(워크트리로 옮긴 세션) 도구 호출 id·uuid 로 한 번만 센다. 한 호출이 같은 파일을 여러 번 읽어도 1번이다.
+- 프로젝트: 기록의 `cwd`가 주어진 경로이거나 그 아래(워크트리 `.claude/worktrees/` 포함). 기간: 기록 시각의 지역 날짜가 시작일~끝일.
+
+**사용법:** `bash scripts/count-reads.sh <프로젝트 경로> <시작일> [<끝일>]`. 출력은 탭으로 나눈 `횟수, 파일, 브랜치들` 표이고 횟수가 많은 순이다. 저장소의 `plugins/workflow/skills/` 아래 `.md` 가운데 한 번도 안 읽힌 것은 `0 … -` 줄로 붙인다. 환경 변수 `CLAUDE_CONFIG_DIR`(기록 위치, Claude Code 와 같다), `COUNT_READS_SKILLS_DIR`(0 줄을 뽑을 폴더)는 테스트용이다.
+
+**바꿀 파일과 순서:** 걷어 내기를 먼저 한다(principle-subtract-before-you-add).
+1. 훅 지우기: `plugins/workflow/hooks/log-read.sh`, `hooks.json`의 `PostToolUse`와 description 의 사용 기록 문장, `scripts/test-log-read.sh`. README 두 개의 사용 기록 줄과 hooks 폴더 줄의 `log-read.sh`. `plugin.json` version 0.23.0 → 0.23.1. `marketplace.json`·README 의 플러그인 설명에는 사용 기록 문구가 없어 그대로다.
+2. `scripts/test-count-reads.sh` (실패하는 것을 확인하고 커밋): 가짜 `CLAUDE_CONFIG_DIR`에 기록을 만들어 돌린다. 시나리오: Read, Bash `cat`, 변수 경로, `for` 목록, `..` 경로, 하위 에이전트 기록, 워크트리 세션 폴더, 판이 다른 설치본, 스킬 불러오기, 두 폴더에 같은 세션, 세지 않는 명령(`bash`, `ls`, `wc`, `echo`, 히어독, 리다이렉트), 다른 프로젝트·이름이 비슷한 프로젝트, 기간 밖, 저장소 원본 경로, 0 줄, 잘못된 인자.
+3. `scripts/count-reads.sh`. README 두 개의 개발 쪽 파일 목록에 더한다.
+4. `scripts/check-repo-rules.sh`: 검사 7의 짝 테스트 대상을 `scripts/`의 도구 스크립트까지 넓힌다(지금은 `check-repo-rules.sh`와 `plugins/`의 `.sh`만). 그래야 뒤에 `count-reads.sh`만 고쳐도 테스트가 돈다(AC #2). `scripts/test-check-repo-rules.sh`에 시나리오를 더하고 README 두 개의 검사 설명을 맞춘다.
+5. 019: AC #1 이 이 스크립트로 센 표를 가리키게 고치고 AC #6 을 뺀다. Description 의 훅 이야기도 맞춘다.
+6. 실제 기록으로 AC #3 을 돌려 Implementation Notes 에 남긴다.
+
+**성공 기준:**
+- AC #1: 실제 기록에 스크립트를 돌린 출력(Implementation Notes)과 테스트.
+- AC #2: `bash scripts/check-repo-rules.sh` 출력에 `테스트 통과: scripts/test-count-reads.sh`, 그리고 check-repo-rules 시나리오(`scripts/` 도구만 바뀜 → 짝 테스트 돎).
+- AC #3: `bash scripts/count-reads.sh /Users/jihoon/jihoons/projects/todak 2026-12-01` 출력에 원칙 3개와 `skills/start/playbooks/feature.md`.
+- AC #4: `ls`·`grep` 출력.
+- AC #5: 019 파일의 AC 절(판정 에이전트).
 
 ## Implementation Notes
 
-작업하며 알게 된 것, 계획에서 바뀐 것.
+### Baseline
+
+- 검증 명령 통과(`claude plugin validate .` ✔, `저장소 규칙 검사 통과`).
+- 재현(2026-12-03): `~/.claude/workflow-usage.tsv`의 todak 줄 가운데 2026-12-01 이후 78줄에 `principle-`·`playbooks/`가 0줄이다. 같은 기간 todak 세션 기록에는 `D=…/workflow/0.22.1/skills; for n in principle-make-operations-idempotent principle-test-behavior-not-implementation principle-laziness-protocol; do … cat $D/$n/SKILL.md …` 가 있다. 훅 기록에는 `workflow:start`도 없다(사용자가 친 `/start`).
+
+### 정한 것
+
+- 스크립트는 플러그인이 아니라 저장소 `scripts/`에 둔다 — 쓰는 사람은 플러그인을 고치는 쪽(019)이고, 사용자 기계에서 돌 일이 없다(principle-subtract-before-you-add: 배포되는 훅을 지우고 배포되지 않는 도구로 바꾼다) — 플러그인 사용자가 자기 사용량을 보고 싶어 하면 옮겨야 한다
+- bash + perl(`JSON::PP`)로 쓴다 — `check-repo-rules.sh`가 이미 perl 을 요구하고 macOS 기본 perl 에 `JSON::PP`가 있다. jq·python 은 저장소 스크립트가 아직 쓰지 않는다 — 낮음
+- 읽기로 세는 Bash 명령에 AC 의 넷 말고 `awk`·`nl`·`less`·`more`를 더하고, `grep`은 세지 않는다 — todak 기록에 `awk '/^### 원칙/…' …/start/SKILL.md`처럼 awk 로 본문을 읽은 명령이 있다. grep 은 맞는 줄만 보여 글을 읽었다고 보기 어렵다 — grep 으로만 본 파일이 0 으로 남는다
+- 횟수는 도구 호출(또는 스킬 불러오기) 하나에 파일마다 1번이다. Read 를 offset 으로 나눠 읽으면 여러 번이다 — 019 는 읽혔는지와 몇 항목에 걸쳤는지를 보고, 그것은 브랜치 칸이 보여 준다 — 긴 파일이 실제보다 많아 보인다
+- 0 줄을 붙인다(저장소 `plugins/workflow/skills/` 아래 `.md`) — AC #1 의 "파일마다"와 019 AC #2 의 "한 번도 나오지 않은 것"을 스크립트가 바로 답하게 — 낮음
+- Bash 파서는 기록에서 본 꼴만 푼다(한 명령 안의 변수, `for` 목록, awk). `cd` 뒤 상대 경로, glob, `$(...)` 안, 앞 호출에서 정한 변수는 풀지 않는다 — principle-subtract-before-you-add("추측한 예외 경우가 아니라 관찰된 쓰임에 맞춰") — 그렇게 읽은 파일은 0 으로 남는다
+- 구현을 하위 에이전트에 맡기지 않고 직접 한다 — 셀 것과 세지 않을 것의 경계가 구현 중 정해지는 일이다(playbooks/bug-fix.md 는 맡기라고 한다) — 낮음
+- 검증 스킬은 묻지 않는다 — 018 에서 정했다(이 저장소에는 몰아 볼 앱이 없다) — 없음
 
 ## Final Summary
 
