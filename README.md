@@ -110,7 +110,6 @@ claude plugin install workflow@j-dev-kit --scope project
 <summary>알아서 도는 것 (검증 훅, 포트, 워크트리, 디자인)</summary>
 
 - **검증 훅:** `w/` 브랜치에서 항목의 Definition of Done 을 체크하고 멈추면, 기준 브랜치 CLAUDE.md 의 `검증 명령:`을 돌린다. 실패하면 출력과 함께 되돌려 보낸다. 코드가 그대로면 다시 돌리지 않는다. 30분까지 기다린다. Windows 에서는 Git Bash 가 필요하다.
-- **사용 기록:** 플러그인의 스킬·원칙·플레이북 파일을 읽거나 `workflow:` 스킬을 부를 때마다 날짜, 저장소, 브랜치, 파일을 `~/.claude/workflow-usage.tsv`에 한 줄씩 남긴다. 무엇이 실제로 쓰이는지 보고 덜어낼 것을 정하려는 것이다. 저장소에는 쓰지 않는다.
 - **포트:** CLAUDE.md `## 작업 설정`에 `- 웹 포트: 5000`, `- 서버 포트: 6000`을 두면 항목마다 `기준 포트 + 항목 번호`(항목 007 → 5007, 6007)를 쓴다. 쓰는 중인 포트는 1씩 올려 피한다. 여러 프로젝트를 함께 하면 프로젝트마다 기준 포트를 1000씩 떨어뜨린다(예: A 는 5000·6000, B 는 7000·8000).
 - **워크트리:** 워크트리가 저장소 안(예: `.claude/worktrees/`)에 생기면 테스트·린트 설정에서 그 폴더를 뺀다. `/start`가 딴 워크트리는 머지 뒤 세션을 닫고 기준 폴더에서 `git worktree remove <경로>`와 `git branch -d w/<이름>`으로 지운다.
 - **브라우저 확인 (frontend):** UI 가 바뀌면 구현한 세션이 아니라 `frontend-evaluator` 에이전트가 실행 중인 화면에서 AC 를 하나씩 판정한다.
@@ -168,7 +167,7 @@ plugins/workflow/skills/kit-setup/, kit-help/   설정과 도움말
 plugins/workflow/skills/frontend-{start,end}-check/(scripts/dev-server.sh, diff-check.sh), ui-design/   프론트엔드 점검과 시안
 plugins/workflow/skills/server-{start,end}-check/(scripts/config-check.sh)   서버·Supabase 점검
 plugins/workflow/agents/            frontend-reviewer.md, design-reviewer.md, frontend-evaluator.md, api-reviewer.md, supabase-reviewer.md, survey-collector.md, survey-judge.md, comment-sicko.md
-plugins/workflow/hooks/             hooks.json, verify-on-stop.sh (Stop 훅), log-read.sh (사용 기록)
+plugins/workflow/hooks/             hooks.json, verify-on-stop.sh (Stop 훅)
 plugins/workflow/evals/             eval 사례 7개와 README
 scripts/check-repo-rules.sh         저장소 규칙 검사
 scripts/test-*.sh                   검사 스크립트·검증 훅·플러그인 스크립트의 시나리오 테스트

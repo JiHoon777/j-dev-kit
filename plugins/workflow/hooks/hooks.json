@@ -1,5 +1,5 @@
 {
-  "description": "On a w/* work branch, when the item's Definition of Done is checked, run the base branch's verify command before Claude stops (waiting up to 30 minutes) and send it back if it fails, once per working-tree content, even after another Stop hook such as /goal has blocked. Each time Claude reads a file under this plugin's skills/ or invokes a workflow: skill, append a line (time, repository, branch, file or skill) to ~/.claude/workflow-usage.tsv.",
+  "description": "On a w/* work branch, when the item's Definition of Done is checked, run the base branch's verify command before Claude stops (waiting up to 30 minutes) and send it back if it fails, once per working-tree content, even after another Stop hook such as /goal has blocked.",
   "hooks": {
     "Stop": [
       {
@@ -8,18 +8,6 @@
             "type": "command",
             "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/verify-on-stop.sh\"",
             "timeout": 1800
-          }
-        ]
-      }
-    ],
-    "PostToolUse": [
-      {
-        "matcher": "Read|Skill",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/log-read.sh\"",
-            "async": true
           }
         ]
       }

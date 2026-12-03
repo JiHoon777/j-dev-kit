@@ -112,7 +112,6 @@ For `stack:`, see [Stacks](#stacks) above. The superpowers plugin is not used. I
 <summary>What runs on its own (verify hook, ports, worktrees, design)</summary>
 
 - **Verify hook:** on a `w/` branch, when the item's Definition of Done is checked and Claude stops, it runs the `verify command:` from the base branch's CLAUDE.md. On failure it sends Claude back with the output. It does not run again while the code is unchanged. It waits up to 30 minutes. On Windows it needs Git Bash.
-- **Usage log:** each time a skill, principle, or playbook file of the plugin is read, or a `workflow:` skill is called, one line (date, repository, branch, file) goes to `~/.claude/workflow-usage.tsv`. It shows what is really used, so what to cut can be decided from data. Nothing is written into the repository.
 - **Ports:** with `- 웹 포트: 5000` (web port) and `- 서버 포트: 6000` (server port) under `## 작업 설정` (work settings) in CLAUDE.md, each item uses `base port + item number` (item 007 → 5007, 6007). Ports in use are skipped by going up by 1. If you work on several projects together, keep base ports 1000 apart per project (for example A on 5000 and 6000, B on 7000 and 8000).
 - **Worktrees:** if a worktree is created inside the repository (for example `.claude/worktrees/`), leave that folder out of test and lint settings. For a worktree `/start` made, after the merge, close the session and remove it from the base folder with `git worktree remove <path>` and `git branch -d w/<name>`.
 - **Browser check (frontend):** when the UI changes, the `frontend-evaluator` agent, not the implementing session, judges each AC on the running screen.
@@ -170,7 +169,7 @@ plugins/workflow/skills/kit-setup/, kit-help/   setup and help
 plugins/workflow/skills/frontend-{start,end}-check/ (scripts/dev-server.sh, diff-check.sh), ui-design/   frontend checks and mockups
 plugins/workflow/skills/server-{start,end}-check/ (scripts/config-check.sh)   server and Supabase checks
 plugins/workflow/agents/            frontend-reviewer.md, design-reviewer.md, frontend-evaluator.md, api-reviewer.md, supabase-reviewer.md, survey-collector.md, survey-judge.md, comment-sicko.md
-plugins/workflow/hooks/             hooks.json, verify-on-stop.sh (Stop hook), log-read.sh (usage log)
+plugins/workflow/hooks/             hooks.json, verify-on-stop.sh (Stop hook)
 plugins/workflow/evals/             7 eval cases and their README
 scripts/check-repo-rules.sh         repository rule check
 scripts/test-*.sh                   scenario tests for the check script, the verify hook and the plugin scripts
