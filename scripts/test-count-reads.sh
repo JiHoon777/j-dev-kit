@@ -52,6 +52,10 @@ add "$main" Bash "$P" w/001-a "$T" "export D=$C/skills/start && sed -n 1,40p \"\
 add "$main" Read "$P" w/001-a "$T" "$C/skills/start/../e-read-dots/SKILL.md"
 add "$main" Bash "$P" w/001-a "$T" "head -3 $C/skills/l-head/a.md; tail -n 5 $C/skills/l-tail/b.md; awk '/^## /' $C/skills/l-awk/c.md"
 add "$main" Bash "$P" w/001-a "$T" "cat $C/skills/k-once/SKILL.md; cat $C/skills/k-once/SKILL.md"
+add "$main" Bash "$P" w/001-a "$T" "cd $C/skills && cat ad-cd/SKILL.md; sed -n 1,60p ad-cd2/SKILL.md; head -n 5 ad-cd3/x.md"
+add "$main" Bash "$P" w/001-a "$T" 'cd '"$C"'/skills && for n in ae-for1 ae-for2; do echo "=== $n"; cat $n/SKILL.md; done'
+add "$main" Bash "$P" w/001-a "$T" "cd $C/skills; cd /w/proj && cat af-cd-away/SKILL.md; cat skills/ah-rel/SKILL.md"
+add "$main" Bash "$P" w/001-a "$T" "cat $C/skills/ag-brace/{a.md,b.md}"
 add "$main" Read "$P" main "$T" "$C/skills/k-branches/SKILL.md"
 add "$main" Read "$P" w/001-a "$T" "$C/skills/k-branches/SKILL.md"
 add "$main" Read "$P" w/001-a "$T" "$C/skills/h-ver/SKILL.md"
@@ -67,8 +71,8 @@ add "$main" Read "$P" main '2026-11-30T16:00:00.000Z' "$C/skills/x-tz-in/SKILL.m
 # 세지 않는 것
 S=$C/skills/m-run/scripts
 add "$main" Bash "$P" main "$T" "S=$S; bash \$S/make.sh main; ls $C/skills/n-ls; wc -l $C/skills/o-wc/SKILL.md; echo $C/skills/p-echo/SKILL.md"
-add "$main" Bash "$P" main "$T" "cat > /tmp/x.md <<'EOF'
-$C/skills/q-heredoc/SKILL.md
+add "$main" Bash "$P" main "$T" "cat > /tmp/x.sh <<'EOF'
+cat $C/skills/q-heredoc/SKILL.md
 EOF
 cat /tmp/a > $C/skills/r-redir/SKILL.md; grep -n x $C/skills/s-grep/SKILL.md"
 add "$main" Agent "$P" main "$T" "먼저 $C/skills/aa-agent/SKILL.md 를 읽는다"
@@ -79,12 +83,16 @@ add "$main" Read "$P" main '2026-12-04T01:00:00.000Z' "$C/skills/w-late/SKILL.md
 add "$projects/-w-other/s4.jsonl" Read /w/other main "$T" "$C/skills/t-other/SKILL.md"
 add "$projects/-w-proj2/s5.jsonl" Read /w/proj2 main "$T" "$C/skills/u-similar/SKILL.md"
 
+# 기록 파일의 수정 시각을 기간 뒤로 둔다. 스크립트는 시작일 전에 고친 파일을 읽지 않는다
+find "$projects" -name '*.jsonl' -exec touch -t 202612100000 {} +
+
 skills=$tmp/skills
 mkdir -p "$skills/z-unread/scripts" "$skills/a-read" "$skills/start/playbooks"
 touch "$skills/z-unread/SKILL.md" "$skills/z-unread/scripts/t.sh" "$skills/a-read/SKILL.md" "$skills/start/playbooks/z-play.md"
 
 run() { out=$(TZ=Asia/Seoul CLAUDE_CONFIG_DIR=${cfg_dir:-$cfg} COUNT_READS_SKILLS_DIR=$skills bash "$script" "$@" 2> "$tmp/err"); rc=$?; err=$(cat "$tmp/err"); }
 row() { [[ $'\n'$out$'\n' == *$'\n'"$1"$'\n'* ]]; } # 줄 전체가 같은 줄이 있다
+starts() { [[ $1 == "$2"* ]]; }
 no_zero() { ! row "0${tab}$1${tab}-"; }
 no_file() { ! printf '%s\n' "$out" | cut -f2 | grep -qxF "$1"; }
 tab=$'\t'
@@ -103,6 +111,15 @@ check "Read 의 ../ 를 접음" row "1${tab}skills/e-read-dots/SKILL.md${tab}w/0
 check "head" row "1${tab}skills/l-head/a.md${tab}w/001-a"
 check "tail" row "1${tab}skills/l-tail/b.md${tab}w/001-a"
 check "awk" row "1${tab}skills/l-awk/c.md${tab}w/001-a"
+check "cd 뒤 상대 경로 cat" row "1${tab}skills/ad-cd/SKILL.md${tab}w/001-a"
+check "cd 뒤 상대 경로 sed" row "1${tab}skills/ad-cd2/SKILL.md${tab}w/001-a"
+check "cd 뒤 상대 경로 head -n" row "1${tab}skills/ad-cd3/x.md${tab}w/001-a"
+check "cd 뒤 sed 스크립트는 파일이 아님" no_file skills/1,60p
+check "cd 뒤 head 의 줄 수는 파일이 아님" no_file skills/5
+check "cd 와 for 목록 첫째" row "1${tab}skills/ae-for1/SKILL.md${tab}w/001-a"
+check "cd 와 for 목록 둘째" row "1${tab}skills/ae-for2/SKILL.md${tab}w/001-a"
+check "중괄호 묶음 첫째" row "1${tab}skills/ag-brace/a.md${tab}w/001-a"
+check "중괄호 묶음 둘째" row "1${tab}skills/ag-brace/b.md${tab}w/001-a"
 check "한 호출에 같은 파일 두 번 → 1" row "1${tab}skills/k-once/SKILL.md${tab}w/001-a"
 check "브랜치 둘" row "2${tab}skills/k-branches/SKILL.md${tab}main, w/001-a"
 check "판 번호가 다른 설치본 → 한 줄" row "2${tab}skills/h-ver/SKILL.md${tab}w/001-a"
@@ -117,7 +134,7 @@ check "읽힌 파일은 0 줄이 없다" no_zero skills/a-read/SKILL.md
 check "안 읽힌 .sh → 줄 없음" no_file skills/z-unread/scripts/t.sh
 check "많은 순으로 놓는다" [ "$(printf '%s\n' "$out" | sed -n 2p | cut -f1)" = 2 ]
 for f in m-run/scripts/make.sh n-ls o-wc/SKILL.md p-echo/SKILL.md q-heredoc/SKILL.md r-redir/SKILL.md s-grep/SKILL.md \
-  aa-agent/SKILL.md ab-blob/SKILL.md y-src/SKILL.md x-tz-out/SKILL.md w-late/SKILL.md t-other/SKILL.md u-similar/SKILL.md; do
+  aa-agent/SKILL.md ab-blob/SKILL.md af-cd-away/SKILL.md ah-rel/SKILL.md y-src/SKILL.md x-tz-out/SKILL.md w-late/SKILL.md t-other/SKILL.md u-similar/SKILL.md; do
   check "세지 않음: $f" no_file "skills/$f"
 done
 check "workflow 밖 스킬 불러오기 → 줄 없음" no_file skills/verify-proj/SKILL.md
@@ -127,7 +144,7 @@ check "프로젝트 경로 끝의 / → 같은 결과" row "1${tab}skills/g-wt/S
 run "$P" 2026-12-04
 check "끝일 없음 → 시작일부터 끝까지" row "1${tab}skills/w-late/SKILL.md${tab}main"
 run "$P"
-check "인자 모자람 → 끝 값 2, 사용법" [ "$rc:${err:0:4}" = "2:사용법:" ]
+check "인자 모자람 → 끝 값 2, 사용법" starts "$rc:$err" "2:사용법:"
 run "$P" 2026-12
 check "날짜 꼴이 아님 → 끝 값 2" [ "$rc" = 2 ]
 cfg_dir=$tmp/none run "$P" 2026-12-01
