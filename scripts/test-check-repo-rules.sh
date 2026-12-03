@@ -227,7 +227,6 @@ scenario "마크다운만 바뀜 → 테스트 안 돌림"     0 s_bump         
 scenario "짝 테스트 없는 스크립트 → 실패"       1 s_script_no_pair    "짝 테스트 없음: plugins/alpha/scripts/new.sh"
 scenario "검사 스크립트 바뀜 → 그 테스트 돌림"  0 s_check_changed     "테스트 통과: scripts/test-check-repo-rules.sh"
 scenario "짝 테스트만 바뀜 → 그 테스트 돌림"    0 s_test_only         "테스트 통과: scripts/test-tool.sh"
-# 023 에서 더한 것
 scenario "scripts/ 도구만 바뀜 → 짝 테스트 돌림" 0 s_repo_script_pass  "테스트 통과: scripts/test-tally.sh"
 scenario "scripts/ 도구가 틀림 → 실패"           1 s_repo_script_fail  "테스트 실패: scripts/test-tally.sh"
 scenario "짝 없는 scripts/ 도구 → 실패"          1 s_repo_script_new   "짝 테스트 없음: scripts/new-tool.sh"

@@ -48,8 +48,8 @@ my ($sy, $sm, $sd) = split /-/, $since;
 my $since_epoch = timelocal(0, 0, 0, $sd, $sm - 1, $sy);
 my %reader = map { $_ => 1 } qw(cat head tail sed awk nl less more);
 my $plugin_re = qr{/plugins/cache/[^/]+/workflow/[^/]+/(skills/.+)\z};
+my $UNEXPANDED_DOLLAR = "\x01";
 
-# 기간 시작 전에 마지막으로 고친 기록 파일에는 기간 안의 줄이 없다
 my @files;
 find(sub { push @files, $File::Find::name if /\.jsonl\z/ && -f $_ && (stat _)[9] >= $since_epoch }, $projects_dir);
 
@@ -94,15 +94,15 @@ print "횟수\t파일\t브랜치\n";
 print join("\t", @$_), "\n" for sort { $b->[0] <=> $a->[0] || $a->[1] cmp $b->[1] } @rows;
 printf STDERR "기록 파일 %d개, 기간 %s ~ %s, 프로젝트 %s\n", scalar @files, $since, $until || '끝', $project;
 
-sub local_day { # 기록 시각(UTC)의 지역 날짜
+sub local_day {
   my ($ts) = @_;
   $ts =~ /\A(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d):(\d\d)/ or return undef;
   return strftime('%Y-%m-%d', localtime timegm($6, $5, $4, $3, $2 - 1, $1));
 }
 
-sub add_reads { # 호출 하나의 읽기. 같은 호출(두 폴더에 복사된 세션)과 한 호출 안의 같은 파일은 한 번
+sub add_reads {
   my ($key, $branch, @paths) = @_;
-  return if $seen{$key}++;
+  return if $seen{$key}++; # 한 세션 기록이 프로젝트 폴더와 워크트리 폴더에 복사돼 있을 수 있다
   my %once;
   for my $file (grep { defined && !$once{$_}++ } map { plugin_file($_) } @paths) {
     $count{$file}++;
@@ -110,7 +110,7 @@ sub add_reads { # 호출 하나의 읽기. 같은 호출(두 폴더에 복사된
   }
 }
 
-sub plugin_file { # . 과 .. 을 접은 경로가 설치본의 skills/ 아래면 skills/… 를 돌려준다
+sub plugin_file {
   my @kept;
   for my $part (split m{/}, shift) {
     next if $part eq '' || $part eq '.';
@@ -119,12 +119,10 @@ sub plugin_file { # . 과 .. 을 접은 경로가 설치본의 skills/ 아래면
   return ('/' . join('/', @kept)) =~ $plugin_re ? $1 : undef;
 }
 
-# Bash 명령에서 읽기 명령의 인자 가운데 확장자가 있는 파일 경로를 펼쳐 돌려준다.
-# 작은따옴표 안과 \$ 의 $ 는 \x01 로 두어 풀지 않고, 끝에 $ 로 되돌린다. 모르는 변수로 시작하는 경로는 절대 경로로 본다.
 sub bash_reads {
   my ($cmd) = @_;
   my (%vars, @reads, $dir);
-  my $absolute = qr{\A[/~\x01]};
+  my $not_relative = qr{\A(?:[/~]|$UNEXPANDED_DOLLAR)};
   for my $words (simple_commands($cmd)) {
     my @w = @$words;
     shift @w while @w && $w[0] =~ /\A(?:do|then|else|elif|if|while|until|!|\{|\}|time|done|fi)\z/;
@@ -133,9 +131,9 @@ sub bash_reads {
       $vars{$w[1]} = [map { expand($_, \%vars) } @w[3 .. $#w]];
       next;
     }
-    if ($w[0] eq 'cd') { # 상대 경로는 이 명령 안에서 앞서 간 폴더에만 붙인다. 세션의 폴더는 모른다
+    if ($w[0] eq 'cd') {
       my ($to) = grep { !/\A-/ } map { expand($_, \%vars) } @w[1 .. $#w];
-      $dir = !defined $to ? undef : $to =~ $absolute ? $to : defined $dir ? "$dir/$to" : undef;
+      $dir = !defined $to ? undef : $to =~ $not_relative ? $to : defined $dir ? "$dir/$to" : undef;
       next;
     }
     shift @w if $w[0] eq 'export';
@@ -146,35 +144,33 @@ sub bash_reads {
     next unless @w;
     (my $name = $w[0]) =~ s{.*/}{};
     next unless $reader{$name};
-    push @reads, map { $_ =~ $absolute || !defined $dir ? $_ : "$dir/$_" }
-      grep { !/\A-/ && m{(?:\A|/)[^/]*[^/.]\.[A-Za-z0-9]+\z} } map { expand($_, \%vars) } @w[1 .. $#w];
+    push @reads, map { $_ =~ $not_relative || !defined $dir ? $_ : "$dir/$_" }
+      grep { !/\A-/ && !/[*?]/ && m{(?:\A|/)[^/]*[^/.]\.[A-Za-z0-9]+\z} } map { expand($_, \%vars) } @w[1 .. $#w];
   }
-  return map { (my $s = $_) =~ tr/\x01/\$/; $s } @reads;
+  return map { (my $s = $_) =~ s/$UNEXPANDED_DOLLAR/\$/g; $s } @reads;
 }
 
-sub expand { # 변수를 바꾸고 {a,b} 를 펼친다
+sub expand {
   my ($word, $vars) = @_;
   return map { braces($_) } expand_vars($word, $vars);
 }
 
-sub expand_vars { # $이름, ${이름} 을 아는 값으로 바꾼다. for 목록이면 값마다 하나씩. 모르는 변수는 그대로 둔다
+sub expand_vars {
   my ($word, $vars) = @_;
   return ($word) unless $word =~ /\A(.*?)\$(?:\{([A-Za-z_]\w*)\}|([A-Za-z_]\w*))(.*)\z/s;
   my ($pre, $name, $rest) = ($1, $2 // $3, $4);
-  my @values = $vars->{$name} ? @{$vars->{$name}} : ("\x01$name");
+  my @values = $vars->{$name} ? @{$vars->{$name}} : ("$UNEXPANDED_DOLLAR$name");
   my @tails = expand_vars($rest, $vars);
   return map { my $v = $_; map { "$pre$v$_" } @tails } @values;
 }
 
-sub braces { # 겹치지 않은 {a,b,…} 를 펼친다
+sub braces {
   my ($word) = @_;
   return ($word) unless $word =~ /\A(.*?)\{([^{}]*,[^{}]*)\}(.*)\z/s;
   my ($pre, $alts, $post) = ($1, $2, $3);
   return map { braces("$pre$_$post") } split /,/, $alts, -1;
 }
 
-# 명령을 단순 명령(낱말 목록)으로 나눈다. ; & | ( ) 줄바꿈이 경계다.
-# 리다이렉트 대상 낱말과 히어독 본문은 버리고, $(…) 는 풀지 않고 낱말에 붙인다. 낱말 첫 # 뒤는 주석이다.
 sub simple_commands {
   my ($s) = @_;
   my (@cmds, @cur, @heredocs);
@@ -192,7 +188,7 @@ sub simple_commands {
     if ($c eq "\n") {
       $end_cmd->();
       $i++;
-      while (my $delim = shift @heredocs) { # 본문을 구분자 줄까지 건너뛴다
+      while (my $delim = shift @heredocs) {
         my $nl = index($s, "\n", $i);
         my $body_line = substr($s, $i, ($nl < 0 ? $len : $nl) - $i);
         $i = $nl < 0 ? $len : $nl + 1;
@@ -209,7 +205,7 @@ sub simple_commands {
       $end_cmd->();
       $i++;
     } elsif ($c eq '<' || $c eq '>') {
-      if ($in_word && $word =~ /\A\d+\z/) { ($word, $in_word) = ('', 0) } # 2> 의 2
+      if ($in_word && $word =~ /\A\d+\z/) { ($word, $in_word) = ('', 0) }
       $end_word->();
       if (substr($s, $i, 2) eq '<<' && substr($s, $i, 3) ne '<<<') {
         $i += 2;
@@ -229,7 +225,7 @@ sub simple_commands {
     } elsif ($c eq "'") {
       my $close = index($s, "'", $i + 1);
       $close = $len if $close < 0;
-      (my $lit = substr($s, $i + 1, $close - $i - 1)) =~ tr/\$/\x01/;
+      (my $lit = substr($s, $i + 1, $close - $i - 1)) =~ s/\$/$UNEXPANDED_DOLLAR/g;
       ($word, $in_word) = ($word . $lit, 1);
       $i = $close + 1;
     } elsif ($c eq '"') {
@@ -238,7 +234,7 @@ sub simple_commands {
         my $d = substr($s, $i, 1);
         if ($d eq '\\' && substr($s, $i + 1, 1) =~ /[\$`"\\\n]/) {
           my $e = substr($s, $i + 1, 1);
-          $word .= $e eq '$' ? "\x01" : $e eq "\n" ? '' : $e;
+          $word .= $e eq '$' ? $UNEXPANDED_DOLLAR : $e eq "\n" ? '' : $e;
           $i += 2;
         } else {
           $word .= $d;
@@ -249,7 +245,7 @@ sub simple_commands {
     } elsif ($c eq '\\') {
       my $e = substr($s, $i + 1, 1);
       if ($e eq "\n") { $i += 2; next }
-      ($word, $in_word) = ($word . ($e eq '$' ? "\x01" : $e), 1);
+      ($word, $in_word) = ($word . ($e eq '$' ? $UNEXPANDED_DOLLAR : $e), 1);
       $i += 2;
     } elsif ($c eq '$' && substr($s, $i + 1, 1) eq '(') {
       my ($j, $depth) = ($i + 2, 1);
@@ -258,7 +254,7 @@ sub simple_commands {
         $depth++ if $d eq '(';
         $depth-- if $d eq ')';
       }
-      (my $raw = substr($s, $i, $j - $i)) =~ tr/\$/\x01/;
+      (my $raw = substr($s, $i, $j - $i)) =~ s/\$/$UNEXPANDED_DOLLAR/g;
       ($word, $in_word) = ($word . $raw, 1);
       $i = $j;
     } else {
