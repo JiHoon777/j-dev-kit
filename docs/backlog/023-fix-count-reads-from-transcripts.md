@@ -51,7 +51,7 @@ updated_date: 2026-12-03
 
 ## Implementation Plan
 
-**무엇을 하나:** 세션 기록(`~/.claude/projects/**/*.jsonl`)에서 workflow 플러그인 설치본의 `skills/` 파일을 읽은 도구 호출을 세는 스크립트 `scripts/count-reads.sh`와 그 시나리오 테스트를 두고, 고장 난 사용 기록 훅을 지운다. 019 의 AC 를 이 스크립트에 맞춘다. 이번에 빼는 것: 무엇을 지울지 정하기(019), 에이전트 정의(`agents/*.md`) 읽기, `cd` 뒤 상대 경로 읽기.
+**무엇을 하나:** 세션 기록(`~/.claude/projects/**/*.jsonl`)에서 workflow 플러그인 설치본의 `skills/` 파일을 읽은 도구 호출을 세는 스크립트 `scripts/count-reads.sh`와 그 시나리오 테스트를 두고, 고장 난 사용 기록 훅을 지운다. 019 의 AC 를 이 스크립트에 맞춘다. 이번에 빼는 것: 무엇을 지울지 정하기(019), 에이전트 정의(`agents/*.md`) 읽기.
 
 **플레이북:** `playbooks/bug-fix.md`. 재현은 3단계에서 했다(아래 Baseline 의 재현). 원인은 훅 설계다: `hooks.json`의 matcher 가 `Read|Skill`이라 Bash 읽기와 사용자가 친 슬래시 명령을 볼 수 없다. 실패하는 테스트를 먼저 커밋하고 그 위에 스크립트를 올린다.
 
@@ -96,9 +96,28 @@ updated_date: 2026-12-03
 - 읽기로 세는 Bash 명령에 AC 의 넷 말고 `awk`·`nl`·`less`·`more`를 더하고, `grep`은 세지 않는다 — todak 기록에 `awk '/^### 원칙/…' …/start/SKILL.md`처럼 awk 로 본문을 읽은 명령이 있다. grep 은 맞는 줄만 보여 글을 읽었다고 보기 어렵다 — grep 으로만 본 파일이 0 으로 남는다
 - 횟수는 도구 호출(또는 스킬 불러오기) 하나에 파일마다 1번이다. Read 를 offset 으로 나눠 읽으면 여러 번이다 — 019 는 읽혔는지와 몇 항목에 걸쳤는지를 보고, 그것은 브랜치 칸이 보여 준다 — 긴 파일이 실제보다 많아 보인다
 - 0 줄을 붙인다(저장소 `plugins/workflow/skills/` 아래 `.md`) — AC #1 의 "파일마다"와 019 AC #2 의 "한 번도 나오지 않은 것"을 스크립트가 바로 답하게 — 낮음
-- Bash 파서는 기록에서 본 꼴만 푼다(한 명령 안의 변수, `for` 목록, awk). `cd` 뒤 상대 경로, glob, `$(...)` 안, 앞 호출에서 정한 변수는 풀지 않는다 — principle-subtract-before-you-add("추측한 예외 경우가 아니라 관찰된 쓰임에 맞춰") — 그렇게 읽은 파일은 0 으로 남는다
+- Bash 파서는 기록에서 본 꼴만 푼다: 한 명령 안의 변수, `for` 목록, `cd` 뒤 상대 경로, `{a,b}`, awk. glob, `$(...)` 안, 앞 호출에서 정한 변수와 폴더, 백틱은 풀지 않는다. 읽기 명령의 인자 가운데 확장자가 있는 것만 파일로 본다(sed 스크립트 `1,60p`, `head -n 5`의 5 를 빼려고) — principle-subtract-before-you-add("추측한 예외 경우가 아니라 관찰된 쓰임에 맞춰"). 모든 기록(가장 이른 것 2026-11-17)에서 플러그인 경로와 읽기 명령이 함께 든 Bash 157개를 훑어 꼴을 골랐다 — 풀지 않는 꼴로 읽은 파일은 0 으로 남는다
 - 구현을 하위 에이전트에 맡기지 않고 직접 한다 — 셀 것과 세지 않을 것의 경계가 구현 중 정해지는 일이다(playbooks/bug-fix.md 는 맡기라고 한다) — 낮음
 - 검증 스킬은 묻지 않는다 — 018 에서 정했다(이 저장소에는 몰아 볼 앱이 없다) — 없음
+
+### 계획에서 바뀐 것
+
+- `cd` 뒤 상대 경로와 `{a,b}`를 푼다. 처음에는 기록에 없다고 보고 뺐는데, 모든 기록(가장 이른 것 2026-11-17)에서 플러그인 경로와 읽기 명령이 함께 든 Bash 157개를 훑으니 `cd …/workflow/0.18.1/skills && cat principle-…/SKILL.md …` 꼴이 19개, `cat …/{README.md,search.md}`가 1개였다. 시나리오를 먼저 더해 실패를 보고 고쳤다.
+- 정리(deslop): 문자열 내용의 스킬 불러오기, 백틱, `local`·`declare`·`readonly` 처리를 뺐다. 스킬 불러오기 기록 323건은 모두 리스트 내용이고, 문자열로 된 15건은 압축 뒤 다시 붙인 `attachment` 기록이라 세지 않는 것이 맞다. 빼기 전과 뒤의 출력이 todak·nolmeong·bbibik·j-dev-kit(2026-11-15 이후)에서 같다.
+- 앞선 조사(`research_notes/2026-12-02-workflow-다이어트-2/transcript-reads-by-file.md`)와 숫자가 다른 곳: 그 조사는 `wc`·`bash`·`grep`도 읽기로 셌다. 013 의 `figure-it-out`은 `wc -l`로 줄 수만 센 것이라 이 스크립트에서는 0 이다. `base-tests.sh` 5 → 2 도 실행 3번이 빠진 것이다.
+
+### AC #3 실행
+
+`bash scripts/count-reads.sh /Users/jihoon/jihoons/projects/todak 2026-12-01` (2026-12-03, 기록 파일 129개). 0 이 아닌 줄 19개, 0 줄 53개. 원칙·플레이북 줄:
+
+```
+2	skills/principle-laziness-protocol/SKILL.md	w/011-feat-vocabulary-parser-sample-documents
+2	skills/principle-make-operations-idempotent/SKILL.md	w/011-feat-vocabulary-parser-sample-documents
+2	skills/principle-test-behavior-not-implementation/SKILL.md	w/011-feat-vocabulary-parser-sample-documents
+2	skills/start/playbooks/feature.md	w/011-feat-vocabulary-parser-sample-documents, w/013-content-first-content-production
+```
+
+같은 기간 훅 기록(`~/.claude/workflow-usage.tsv`)에는 이 네 파일이 없었다(Baseline 의 재현). `skills/no-comments/SKILL.md` 7, `skills/deslop/SKILL.md` 4 도 훅 기록에는 0 이었다.
 
 ## Final Summary
 
