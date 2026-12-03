@@ -32,10 +32,10 @@ updated_date: 2026-12-03
 
 <!-- AC:BEGIN -->
 
-- [ ] #1 기간과 프로젝트를 주고 스크립트를 돌리면, 플러그인 파일(원칙, 플레이북, 스킬, 참조)마다 읽힌 횟수와 항목(브랜치)이 나온다. Read 도구, 파일을 여는 Bash(`cat`·`sed`·`head`·`tail`), 하위 에이전트 기록을 세고, 스크립트 실행·`ls`·`wc`는 세지 않는다
-- [ ] #2 시나리오 테스트가 검증 명령에서 돈다. 변수로 만든 경로, 하위 에이전트 기록, 워크트리 세션 폴더, 판 번호가 다른 설치본 경로, 세지 않는 명령을 검사한다
-- [ ] #3 그 스크립트로 2026-12-01 이후 todak 기록을 센 결과에, 이미 확인한 읽기(011 의 원칙 3개, feature 플레이북)가 나온다
-- [ ] #4 `hooks/log-read.sh`, `hooks.json`의 PostToolUse, `scripts/test-log-read.sh`가 없다. README 두 개에 사용 기록 훅 문구가 없다
+- [x] #1 기간과 프로젝트를 주고 스크립트를 돌리면, 플러그인 파일(원칙, 플레이북, 스킬, 참조)마다 읽힌 횟수와 항목(브랜치)이 나온다. Read 도구, 파일을 여는 Bash(`cat`·`sed`·`head`·`tail`), 하위 에이전트 기록을 세고, 스크립트 실행·`ls`·`wc`는 세지 않는다
+- [x] #2 시나리오 테스트가 검증 명령에서 돈다. 변수로 만든 경로, 하위 에이전트 기록, 워크트리 세션 폴더, 판 번호가 다른 설치본 경로, 세지 않는 명령을 검사한다
+- [x] #3 그 스크립트로 2026-12-01 이후 todak 기록을 센 결과에, 이미 확인한 읽기(011 의 원칙 3개, feature 플레이북)가 나온다
+- [x] #4 `hooks/log-read.sh`, `hooks.json`의 PostToolUse, `scripts/test-log-read.sh`가 없다. README 두 개에 사용 기록 훅 문구가 없다
 - [ ] #5 019 의 AC #1 이 이 스크립트로 센 표를 가리키고, AC #6(훅을 남길지)이 빠졌다
 
 <!-- AC:END -->
@@ -44,8 +44,8 @@ updated_date: 2026-12-03
 
 <!-- DOD:BEGIN -->
 
-- [ ] #1 `claude plugin validate . && bash scripts/check-repo-rules.sh` 통과
-- [ ] #2 `plugin.json` `version`을 올렸다
+- [x] #1 `claude plugin validate . && bash scripts/check-repo-rules.sh` 통과
+- [x] #2 `plugin.json` `version`을 올렸다
 
 <!-- DOD:END -->
 
@@ -118,6 +118,21 @@ updated_date: 2026-12-03
 ```
 
 같은 기간 훅 기록(`~/.claude/workflow-usage.tsv`)에는 이 네 파일이 없었다(Baseline 의 재현). `skills/no-comments/SKILL.md` 7, `skills/deslop/SKILL.md` 4 도 훅 기록에는 0 이었다.
+
+### 마무리 점검
+
+- 정리(deslop): 위 "계획에서 바뀐 것"의 정리 줄.
+- 주석(no-comments, comment-sicko): 코드를 다시 말한 주석 13개를 지우고 1개를 줄였다. `MUST KILL` 셋은 이름으로 고쳤다: 풀지 않을 `$` 자리 `"\x01"` → `$UNEXPANDED_DOLLAR`, cd 폴더를 붙이지 않을 경로 `$absolute` → `$not_relative`, 테스트의 mtime `touch` → `keep_records_in_period`. 에이전트가 머리 주석("glob 은 세지 않는다")과 코드가 다른 것을 찾았다(`skills/*/SKILL.md` 줄이 나왔다). 시나리오를 더하고 코드를 주석에 맞췄다. 실제 기록 출력은 todak·nolmeong·bbibik·j-dev-kit(2026-11-15 이후)에서 그대로다.
+- 검증(2026-12-03): `claude plugin validate .` → `✔ Validation passed`, `bash scripts/check-repo-rules.sh` → `테스트 통과: scripts/test-check-repo-rules.sh`, `테스트 통과: scripts/test-count-reads.sh`, `저장소 규칙 검사 통과`.
+
+### AC 판정
+
+- #1 통과 — 테스트로 확인 — `scripts/test-count-reads.sh` 59개 통과: Read, `cat`·`sed`·`head`·`tail`·`awk`, 스킬 불러오기, 하위 에이전트 기록, 기간·프로젝트 거름, 세지 않는 `bash`·`ls`·`wc`·`echo`·`grep`. 실제 기록 실행은 "AC #3 실행"
+- #2 통과 — 실행으로 확인 — 검증 출력의 `테스트 통과: scripts/test-count-reads.sh`. 시나리오 이름: 변수로 만든 경로, 하위 에이전트 기록, 워크트리 세션 폴더, 판 번호가 다른 설치본, `세지 않음: …`. 뒤에 `count-reads.sh`만 바뀌어도 돌게 한 것은 `test-check-repo-rules.sh`의 `scripts/ 도구만 바뀜 → 짝 테스트 돌림`(61개 중 61개 맞음)
+- #3 통과 — 실행으로 확인 — "AC #3 실행"의 원칙 3줄과 `skills/start/playbooks/feature.md` 줄
+- #4 통과 — 실행으로 확인 — `ls plugins/workflow/hooks/` → `hooks.json verify-on-stop.sh`, `scripts/`에 `test-log-read.sh` 없음, `grep -c PostToolUse hooks.json` → 0, `grep -nE 'log-read|workflow-usage|사용 기록|Usage log|usage log' README.md README.en.md hooks.json` → 끝 값 1(없음)
+- DoD #1 통과 — 실행으로 확인 — 위 검증 출력
+- DoD #2 통과 — 실행으로 확인 — `plugin.json` `"version": "0.23.1"`(기준 0.23.0), 검사 6 통과
 
 ## Final Summary
 
