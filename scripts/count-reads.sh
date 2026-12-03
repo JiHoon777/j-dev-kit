@@ -10,11 +10,12 @@
 #     그 폴더에 붙인다. 히어독 본문과 리다이렉트 대상은 인자가 아니다.
 #   - 스킬 불러오기(Skill 도구, 사용자가 친 /start): "Base directory for this skill: <폴더>" 기록 → <폴더>/SKILL.md
 # 세지 않는 것: 다른 명령(bash·ls·wc·grep·echo 등)의 인자, 에이전트 지시문의 경로, glob, $(…) 안,
-#   앞 호출에서 정한 변수와 폴더, 에이전트 정의(agents/*.md), 저장소의 plugins/workflow/ 원본.
+#   공백이 든 변수 값, 앞 호출에서 정한 변수와 폴더, 에이전트 정의(agents/*.md), 저장소의 plugins/workflow/ 원본.
 # 플러그인 파일은 경로의 . 과 .. 을 접은 뒤 /plugins/cache/<마켓>/workflow/<판>/skills/… 꼴이다. 판이 달라도 같은 파일이다.
 # 도구 호출 id(스킬 불러오기는 기록 uuid)로 한 번만 센다. 한 호출이 같은 파일을 여러 번 읽어도 1번이다.
 # 출력: 탭으로 나눈 "횟수 파일 브랜치들" 표, 많은 순. 저장소 plugins/workflow/skills/ 아래 .md 가운데
-#   안 읽힌 것은 "0 <파일> -" 줄로 붙인다(COUNT_READS_SKILLS_DIR 로 폴더를 바꾼다). 읽은 기록 파일 수는 표준 오류로.
+#   안 읽힌 것은 "0 <파일> -" 줄로 붙인다(COUNT_READS_SKILLS_DIR 로 폴더를 바꾼다). 읽은 기록 파일 수와,
+#   기간 안에 프로젝트에서 플러그인 경로가 든 기록이 하나도 없을 때의 경고는 표준 오류로.
 # 잘못된 인자나 기록 폴더가 없으면 2로 끝난다.
 
 usage() {
@@ -32,6 +33,7 @@ exec perl - "$1" "$2" "${3:-}" "$projects" "$skills" <<'PERL'
 use strict;
 use warnings;
 use utf8;
+use Cwd qw(getcwd);
 use Encode qw(decode);
 use JSON::PP;
 use File::Find;
@@ -42,7 +44,7 @@ binmode STDOUT, ':encoding(UTF-8)';
 binmode STDERR, ':encoding(UTF-8)';
 my ($project, $since, $until, $projects_dir, $skills_dir) = @ARGV;
 $project = decode('UTF-8', $project); # 기록의 cwd 는 JSON 에서 푼 글자다
-$project =~ s{/+\z}{};
+$project = collapse_path($project =~ m{\A/} ? $project : decode('UTF-8', getcwd()) . "/$project");
 $skills_dir =~ s{/+\z}{};
 my ($sy, $sm, $sd) = split /-/, $since;
 my $since_epoch = timelocal(0, 0, 0, $sd, $sm - 1, $sy);
@@ -55,6 +57,7 @@ find(sub { push @files, $File::Find::name if /\.jsonl\z/ && -f $_ && (stat _)[9]
 
 my $json = JSON::PP->new->utf8;
 my (%seen, %count, %branches);
+my $matched = 0;
 for my $file (sort @files) {
   open my $fh, '<', $file or next;
   while (my $line = <$fh>) {
@@ -64,6 +67,7 @@ for my $file (sort @files) {
     next unless $r->{cwd} eq $project || index($r->{cwd}, "$project/") == 0;
     my $day = local_day($r->{timestamp}) // next;
     next if $day lt $since || ($until ne '' && $day gt $until);
+    $matched++;
     my $branch = $r->{gitBranch} || '-';
     my $content = ref $r->{message} eq 'HASH' ? $r->{message}{content} : undef;
     next unless ref $content eq 'ARRAY';
@@ -93,6 +97,7 @@ if (-d $skills_dir) {
 print "횟수\t파일\t브랜치\n";
 print join("\t", @$_), "\n" for sort { $b->[0] <=> $a->[0] || $a->[1] cmp $b->[1] } @rows;
 printf STDERR "기록 파일 %d개, 기간 %s ~ %s, 프로젝트 %s\n", scalar @files, $since, $until || '끝', $project;
+print STDERR "경고: 기간 안에 이 프로젝트 경로에서 플러그인 경로가 든 기록이 없다. 경로를 확인한다.\n" unless $matched;
 
 sub local_day {
   my ($ts) = @_;
@@ -111,12 +116,17 @@ sub add_reads {
 }
 
 sub plugin_file {
+  my ($file) = collapse_path(shift) =~ $plugin_re or return undef;
+  return $file =~ /[\$\s]/ ? undef : $file;
+}
+
+sub collapse_path {
   my @kept;
   for my $part (split m{/}, shift) {
     next if $part eq '' || $part eq '.';
     if ($part eq '..') { pop @kept } else { push @kept, $part }
   }
-  return ('/' . join('/', @kept)) =~ $plugin_re ? $1 : undef;
+  return '/' . join('/', @kept);
 }
 
 sub bash_reads {

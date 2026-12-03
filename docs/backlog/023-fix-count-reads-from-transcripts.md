@@ -36,7 +36,7 @@ updated_date: 2026-12-03
 - [x] #2 시나리오 테스트가 검증 명령에서 돈다. 변수로 만든 경로, 하위 에이전트 기록, 워크트리 세션 폴더, 판 번호가 다른 설치본 경로, 세지 않는 명령을 검사한다
 - [x] #3 그 스크립트로 2026-12-01 이후 todak 기록을 센 결과에, 이미 확인한 읽기(011 의 원칙 3개, feature 플레이북)가 나온다
 - [x] #4 `hooks/log-read.sh`, `hooks.json`의 PostToolUse, `scripts/test-log-read.sh`가 없다. README 두 개에 사용 기록 훅 문구가 없다
-- [ ] #5 019 의 AC #1 이 이 스크립트로 센 표를 가리키고, AC #6(훅을 남길지)이 빠졌다
+- [x] #5 019 의 AC #1 이 이 스크립트로 센 표를 가리키고, AC #6(훅을 남길지)이 빠졌다
 
 <!-- AC:END -->
 
@@ -131,8 +131,23 @@ updated_date: 2026-12-03
 - #2 통과 — 실행으로 확인 — 검증 출력의 `테스트 통과: scripts/test-count-reads.sh`. 시나리오 이름: 변수로 만든 경로, 하위 에이전트 기록, 워크트리 세션 폴더, 판 번호가 다른 설치본, `세지 않음: …`. 뒤에 `count-reads.sh`만 바뀌어도 돌게 한 것은 `test-check-repo-rules.sh`의 `scripts/ 도구만 바뀜 → 짝 테스트 돌림`(61개 중 61개 맞음)
 - #3 통과 — 실행으로 확인 — "AC #3 실행"의 원칙 3줄과 `skills/start/playbooks/feature.md` 줄
 - #4 통과 — 실행으로 확인 — `ls plugins/workflow/hooks/` → `hooks.json verify-on-stop.sh`, `scripts/`에 `test-log-read.sh` 없음, `grep -c PostToolUse hooks.json` → 0, `grep -nE 'log-read|workflow-usage|사용 기록|Usage log|usage log' README.md README.en.md hooks.json` → 끝 값 1(없음)
+- #5 통과 — 실행으로 확인 — 판정 에이전트: 019:26 의 AC #1 이 `scripts/count-reads.sh`로 센 표를 가리킨다. 019 의 AC 절에 `grep -nE '#6|log-read|훅을 남길|workflow-usage'` → 끝 값 1(없음)
 - DoD #1 통과 — 실행으로 확인 — 위 검증 출력
 - DoD #2 통과 — 실행으로 확인 — `plugin.json` `"version": "0.23.1"`(기준 0.23.0), 검사 6 통과
+
+### 리뷰
+
+- 테스트가 고친 것을 증명하나(`base-tests.sh main 'bash {}'`): `기준에서 실패: scripts/test-check-repo-rules.sh`, `기준에서 실패: scripts/test-count-reads.sh`. 기준에서도 통과한 테스트는 없다.
+- 리뷰: code-review 지적 16개와 확인 못 한 것 2개, security-review 는 취약점 없음과 기준 아래 후보 3개. 판정 에이전트가 합쳐 19개로 판정했다: 🔴 0, 🟡 2, ⚪ 16, 틀림 1.
+- 고친 🟡 2(재판정: 둘 다 고쳐짐, 테스트와 실행으로 확인):
+  - 풀리지 않은 값이 가짜 줄로 나왔다(`skills/a1 a2/SKILL.md`, `skills/$n/…`, `skills/$(…)/…`). `plugin_file`이 잡은 `skills/…`에 `$`나 공백이 있으면 버린다. `$HOME/…`으로 시작하는 경로는 그대로 센다. 시나리오 4개를 먼저 더했다.
+  - 프로젝트 경로를 정규화하지 않아 `…/proj/.`를 주면 표가 모두 0 이었다. 상대 경로, `.`, `..`, 끝의 `/`를 접고, 기간 안에 그 경로의 기록이 없으면 표준 오류로 경고한다. 시나리오 3개를 먼저 더했다.
+  - 고친 뒤 실제 기록 출력은 todak·nolmeong·bbibik·j-dev-kit(2026-11-15 이후)에서 그대로다.
+- 틀림 1: AC #5 미체크 — 판정 전이었다. 위 AC 판정에 적었다.
+- ⚪ 16 은 고치지 않았다. 그 가운데:
+  - 나중 후보 10: 파서가 기록에 아직 없는 꼴에서 틀린다(서브셸 `cd`, `for` 안의 `cd`, `<(…)`, 앞에 붙인 대입, 큰따옴표 안 `{a,b}`, `<<EOF` 탭, `$(…)` 안 따옴표, `$'…'`), `projects`가 심볼릭 링크, 공백 든 홈 경로, 제어 문자 출력, 펼침 수 상한. 모든 기록(가장 이른 것 2026-11-17)에 이 꼴은 0건이다.
+  - 사람이 정할 것 2: 세션 기록 보관 기간(CLI 세션은 `cleanupPeriodDays` 기본 30일 뒤 지워진다. Desktop 세션은 남는다), 커밋에 든 로컬 절대 경로와 개인 프로젝트 이름(기존 문제. main 에 이미 같은 꼴이 있다).
+  - 그 밖 4: 없는 날짜(`2026-02-30`)에 rc 25, 테스트 for 목록의 glob 따옴표, 019 제목의 "사용 기록", 019 의 놓치는 경로 목록이 머리 주석보다 좁다.
 
 ## Final Summary
 

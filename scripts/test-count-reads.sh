@@ -57,6 +57,8 @@ add "$main" Bash "$P" w/001-a "$T" 'cd '"$C"'/skills && for n in ae-for1 ae-for2
 add "$main" Bash "$P" w/001-a "$T" "cd $C/skills; cd /w/proj && cat af-cd-away/SKILL.md; cat skills/ah-rel/SKILL.md"
 add "$main" Bash "$P" w/001-a "$T" "cat $C/skills/ag-brace/{a.md,b.md}"
 add "$main" Bash "$P" w/001-a "$T" "cat $C/skills/ai-glob*/SKILL.md $C/skills/ai-glob/?.md"
+add "$main" Bash "$P" w/001-a "$T" 'cat $HOME/.claude/plugins/cache/j-dev-kit/workflow/0.22.1/skills/ak-home/SKILL.md'
+add "$main" Bash "$P" w/001-a "$T" 'C='"$C"'; NAMES="aj-a1 aj-a2"; for n in $NAMES; do cat $C/skills/$n/SKILL.md; done; cat $C/skills/$m/SKILL.md $C/skills/$(ls $C/skills | head -1)/SKILL.md'
 add "$main" Read "$P" main "$T" "$C/skills/k-branches/SKILL.md"
 add "$main" Read "$P" w/001-a "$T" "$C/skills/k-branches/SKILL.md"
 add "$main" Read "$P" w/001-a "$T" "$C/skills/h-ver/SKILL.md"
@@ -120,6 +122,10 @@ check "cd 와 for 목록 첫째" row "1${tab}skills/ae-for1/SKILL.md${tab}w/001-
 check "cd 와 for 목록 둘째" row "1${tab}skills/ae-for2/SKILL.md${tab}w/001-a"
 check "중괄호 묶음 첫째" row "1${tab}skills/ag-brace/a.md${tab}w/001-a"
 check "중괄호 묶음 둘째" row "1${tab}skills/ag-brace/b.md${tab}w/001-a"
+check "모르는 변수로 시작하는 경로(\$HOME)" row "1${tab}skills/ak-home/SKILL.md${tab}w/001-a"
+check "공백이 든 값은 파일이 아님" no_file "skills/aj-a1 aj-a2/SKILL.md"
+check "풀지 못한 변수는 파일이 아님" no_file 'skills/$m/SKILL.md'
+check "풀지 못한 \$(…) 는 파일이 아님" no_file 'skills/$(ls $C/skills | head -1)/SKILL.md'
 check "한 호출에 같은 파일 두 번 → 1" row "1${tab}skills/k-once/SKILL.md${tab}w/001-a"
 check "브랜치 둘" row "2${tab}skills/k-branches/SKILL.md${tab}main, w/001-a"
 check "판 번호가 다른 설치본 → 한 줄" row "2${tab}skills/h-ver/SKILL.md${tab}w/001-a"
@@ -141,6 +147,12 @@ check "workflow 밖 스킬 불러오기 → 줄 없음" no_file skills/verify-pr
 
 run "$P/" 2026-12-01 2026-12-03
 check "프로젝트 경로 끝의 / → 같은 결과" row "1${tab}skills/g-wt/SKILL.md${tab}w/007-x"
+run "$P/." 2026-12-01 2026-12-03
+check "프로젝트 경로 끝의 /. → 같은 결과" row "1${tab}skills/g-wt/SKILL.md${tab}w/007-x"
+run "$P/x/../" 2026-12-01 2026-12-03
+check "프로젝트 경로의 .. 를 접음" row "1${tab}skills/g-wt/SKILL.md${tab}w/007-x"
+run /w/none 2026-12-01 2026-12-03
+check "맞는 기록이 없음 → 표준 오류로 알림" starts "$rc:${err#*$'\n'}" "0:경고:"
 run "$P" 2026-12-04
 check "끝일 없음 → 시작일부터 끝까지" row "1${tab}skills/w-late/SKILL.md${tab}main"
 run "$P"
