@@ -66,7 +66,6 @@ for my $file (sort @files) {
     next if $day lt $since || ($until ne '' && $day gt $until);
     my $branch = $r->{gitBranch} || '-';
     my $content = ref $r->{message} eq 'HASH' ? $r->{message}{content} : undef;
-    $content = [{type => 'text', text => $content}] if defined $content && !ref $content;
     next unless ref $content eq 'ARRAY';
     my $type = $r->{type} // '';
     for my $block (grep { ref eq 'HASH' } @$content) {
@@ -139,7 +138,7 @@ sub bash_reads {
       $dir = !defined $to ? undef : $to =~ $absolute ? $to : defined $dir ? "$dir/$to" : undef;
       next;
     }
-    shift @w if $w[0] =~ /\A(?:export|local|declare|readonly)\z/;
+    shift @w if $w[0] eq 'export';
     while (@w && $w[0] =~ /\A([A-Za-z_]\w*)=(.*)\z/s) {
       $vars{$1} = [expand($2, \%vars)];
       shift @w;
@@ -175,7 +174,7 @@ sub braces { # 겹치지 않은 {a,b,…} 를 펼친다
 }
 
 # 명령을 단순 명령(낱말 목록)으로 나눈다. ; & | ( ) 줄바꿈이 경계다.
-# 리다이렉트 대상 낱말과 히어독 본문은 버리고, $(…)·`…` 는 풀지 않고 낱말에 붙인다. 줄 첫 # 뒤는 주석이다.
+# 리다이렉트 대상 낱말과 히어독 본문은 버리고, $(…) 는 풀지 않고 낱말에 붙인다. 낱말 첫 # 뒤는 주석이다.
 sub simple_commands {
   my ($s) = @_;
   my (@cmds, @cur, @heredocs);
@@ -252,17 +251,12 @@ sub simple_commands {
       if ($e eq "\n") { $i += 2; next }
       ($word, $in_word) = ($word . ($e eq '$' ? "\x01" : $e), 1);
       $i += 2;
-    } elsif ($c eq '$' && substr($s, $i + 1, 1) eq '(' || $c eq '`') {
-      my ($j, $depth) = ($c eq '`' ? $i + 1 : $i + 2, 1);
-      if ($c eq '`') {
-        $j = index($s, '`', $j);
-        $j = $j < 0 ? $len : $j + 1;
-      } else {
-        while ($j < $len && $depth) {
-          my $d = substr($s, $j++, 1);
-          $depth++ if $d eq '(';
-          $depth-- if $d eq ')';
-        }
+    } elsif ($c eq '$' && substr($s, $i + 1, 1) eq '(') {
+      my ($j, $depth) = ($i + 2, 1);
+      while ($j < $len && $depth) {
+        my $d = substr($s, $j++, 1);
+        $depth++ if $d eq '(';
+        $depth-- if $d eq ')';
       }
       (my $raw = substr($s, $i, $j - $i)) =~ tr/\$/\x01/;
       ($word, $in_word) = ($word . $raw, 1);
