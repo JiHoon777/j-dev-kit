@@ -170,7 +170,8 @@ plugins/workflow/agents/            frontend-reviewer.md, design-reviewer.md, fr
 plugins/workflow/hooks/             hooks.json, verify-on-stop.sh (Stop 훅)
 plugins/workflow/evals/             eval 사례 7개와 README
 scripts/check-repo-rules.sh         저장소 규칙 검사
-scripts/test-*.sh                   검사 스크립트·검증 훅·플러그인 스크립트의 시나리오 테스트
+scripts/count-reads.sh              세션 기록에서 플러그인 파일을 읽은 횟수 세기(덜어낼 것을 정할 때)
+scripts/test-*.sh                   검사·세기 스크립트, 검증 훅, 플러그인 스크립트의 시나리오 테스트
 ```
 
 - 플러그인 글은 한국어로만 둔다. `README.md`를 고치면 `README.en.md`도 맞춘다.

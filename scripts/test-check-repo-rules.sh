@@ -40,6 +40,8 @@ scripts_fixture() { # 스크립트와 짝 테스트 (가짜 테스트는 실제 
   mkdir -p plugins/alpha/scripts scripts "${pick_port%/*}" "${dev_server%/*}"
   echo 'exit 0' > plugins/alpha/scripts/tool.sh
   echo 'bash plugins/alpha/scripts/tool.sh' > scripts/test-tool.sh
+  echo 'exit 0' > scripts/tally.sh
+  echo 'bash scripts/tally.sh' > scripts/test-tally.sh
   port_fn '# workflow 쪽' > "$pick_port"
   port_fn '# frontend 쪽' > "$dev_server"
   echo '# 가짜 검사' > scripts/check-repo-rules.sh
@@ -127,6 +129,9 @@ s_script_pass()      { echo '# 고침' >> plugins/alpha/scripts/tool.sh; bump al
 s_script_fail()      { echo 'exit 1' > plugins/alpha/scripts/tool.sh; bump alpha; }
 s_script_no_pair()   { echo 'exit 0' > plugins/alpha/scripts/new.sh; bump alpha; }
 s_check_changed()    { echo '# 고침' >> scripts/check-repo-rules.sh; }
+s_repo_script_pass() { echo '# 고침' >> scripts/tally.sh; }
+s_repo_script_fail() { echo 'exit 1' > scripts/tally.sh; }
+s_repo_script_new()  { echo 'exit 0' > scripts/new-tool.sh; }
 s_test_only()        { echo '# 고침' >> scripts/test-tool.sh; }
 s_test_only_fail()   { echo 'exit 1' >> scripts/test-tool.sh; }
 s_eval_sh()          { mkdir -p plugins/alpha/evals/c1; echo 'exit 0' > plugins/alpha/evals/c1/fixture.sh; bump alpha; }
@@ -222,6 +227,10 @@ scenario "마크다운만 바뀜 → 테스트 안 돌림"     0 s_bump         
 scenario "짝 테스트 없는 스크립트 → 실패"       1 s_script_no_pair    "짝 테스트 없음: plugins/alpha/scripts/new.sh"
 scenario "검사 스크립트 바뀜 → 그 테스트 돌림"  0 s_check_changed     "테스트 통과: scripts/test-check-repo-rules.sh"
 scenario "짝 테스트만 바뀜 → 그 테스트 돌림"    0 s_test_only         "테스트 통과: scripts/test-tool.sh"
+# 023 에서 더한 것
+scenario "scripts/ 도구만 바뀜 → 짝 테스트 돌림" 0 s_repo_script_pass  "테스트 통과: scripts/test-tally.sh"
+scenario "scripts/ 도구가 틀림 → 실패"           1 s_repo_script_fail  "테스트 실패: scripts/test-tally.sh"
+scenario "짝 없는 scripts/ 도구 → 실패"          1 s_repo_script_new   "짝 테스트 없음: scripts/new-tool.sh"
 scenario "짝 테스트만 바뀌고 틀림 → 실패"       1 s_test_only_fail    "테스트 실패: scripts/test-tool.sh"
 scenario "evals 의 fixture.sh → 짝 없이 통과"   0 s_eval_sh           "!짝 테스트 없음"
 scenario "스크립트 지움 → 테스트 안 돌림"       0 s_script_deleted    "!scripts/test-tool.sh"

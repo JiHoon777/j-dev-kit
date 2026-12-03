@@ -172,7 +172,8 @@ plugins/workflow/agents/            frontend-reviewer.md, design-reviewer.md, fr
 plugins/workflow/hooks/             hooks.json, verify-on-stop.sh (Stop hook)
 plugins/workflow/evals/             7 eval cases and their README
 scripts/check-repo-rules.sh         repository rule check
-scripts/test-*.sh                   scenario tests for the check script, the verify hook and the plugin scripts
+scripts/count-reads.sh              counts how often plugin files were read, from session transcripts (to decide what to cut)
+scripts/test-*.sh                   scenario tests for the check and count scripts, the verify hook and the plugin scripts
 ```
 
 - The plugin text is Korean only. When you change `README.md`, update `README.en.md` to match.

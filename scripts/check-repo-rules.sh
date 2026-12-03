@@ -8,7 +8,7 @@
 #    workflow:<이름> 은 workflow 의 스킬이나 에이전트, 글 속 /<이름>(perl 로 뽑는다. 앞이 줄 처음·공백·여는 기호, 뒤가 경로·확장자·플러그인 접두어가 아닌 것)은 이 저장소의 스킬, outside_cmds, path_words.
 # 기준 브랜치(인자, 기본 main. 없으면 origin/<기준>) 대비:
 # 6. 바뀐 플러그인은 plugin.json 의 version 을 올렸다(내리지 않았다).
-# 7. 바뀐 스크립트(plugins/ 의 .sh, evals 제외. 이 스크립트)의 짝 테스트 scripts/test-<이름>.sh 와
+# 7. 바뀐 스크립트(plugins/ 의 .sh 와 scripts/ 의 도구, evals 제외)의 짝 테스트 scripts/test-<이름>.sh 와
 #    바뀐 짝 테스트를 돌려 통과한다. 짝이 없거나 시간 제한(CHECK_TESTS_TIMEOUT)을 넘으면 실패. 오래 걸리니 맨 마지막에 돈다.
 # 저장소 루트에서 돈다. 어기면 이유를 적고 1로 끝난다.
 
@@ -173,7 +173,7 @@ while IFS= read -r f; do
   [ -f "$f" ] || continue
   case $f in
     scripts/test-*.sh) t=$f ;;
-    scripts/check-repo-rules.sh | plugins/*.sh) t="scripts/test-$(basename "$f" .sh).sh" ;;
+    scripts/*.sh | plugins/*.sh) t="scripts/test-$(basename "$f" .sh).sh" ;;
     *) continue ;;
   esac
   if [ ! -f "$t" ]; then
